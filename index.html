@@ -14,17 +14,22 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preload" as="fetch" crossorigin href="https://tiles.openfreemap.org/styles/liberty">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 :root{color-scheme:light;--card:#fff;--sunk:#F2F4F2;--line:#E4E8E5;--ink:#14191A;--ink-2:#4F5A5C;--ink-3:#5F6B6B;--plum:#0B6B63;--plum-t:#E2F2EF;--gold:#9A5E00;--gold-t:#FCF1DD;--disp:"DM Serif Display",Georgia,serif;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.2,.8,.2,1);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}[hidden]{display:none!important}
-html{background:#F3F1EC;scroll-snap-type:y mandatory}body{margin:0;position:relative;height:var(--dh,200vh)}
+html{background:var(--edge,#F8F4F0);scroll-snap-type:y mandatory;overscroll-behavior-y:none;scrollbar-width:none}html::-webkit-scrollbar{display:none}html:has(body[data-up="2"]){background:#fff}body{margin:0;position:relative;height:var(--dh,200vh)}
 body{color:var(--ink);font:15px/1.45 var(--ui);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--plum);outline-offset:2px;border-radius:10px}
-#map{position:absolute;left:0;right:0;top:0;height:calc(100vh + 70px);height:calc(100lvh + 70px);z-index:1;background:#F3F1EC}
+#map{position:absolute;left:0;right:0;top:0;height:calc(100vh + 170px);height:calc(100lvh + 170px);z-index:1;background:#F8F4F0}
+#fill{position:absolute;z-index:2;left:0;right:0;top:var(--fl);height:calc(var(--dh) - var(--fl));background:#fff;border-radius:26px 26px 0 0}
+#flow{position:absolute;z-index:12;left:0;right:0;top:calc(var(--ys) - 70px);height:calc(var(--ph) + 70px);pointer-events:none}#fs{height:70px}
 .sn{position:absolute;left:0;width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}#s0{top:var(--s0)}#s1{top:var(--s1)}#s2{top:var(--s2)}
 .probe{position:absolute;top:0;width:1px;visibility:hidden;pointer-events:none}#probe{box-sizing:border-box;height:100vh;height:100lvh;padding:var(--st) 0 var(--sb)}#small{height:100vh;height:100svh}
 .glass{background:#fff}
@@ -42,12 +47,12 @@ body[data-compact="1"] #full{opacity:0;transform:scale(.7,.5);pointer-events:non
 #over{position:absolute;left:0;right:0;top:-10px;height:0;pointer-events:none;transition:opacity .2s,visibility .2s}body[data-up="2"] #over{opacity:0;visibility:hidden}
 .ctrls{position:absolute;right:14px;bottom:0;pointer-events:auto;border-radius:24px;overflow:hidden;display:grid}.ctrls button{width:46px;height:46px;display:grid;place-items:center;font:700 14px/1 var(--ui)}.ctrls svg{width:23px;height:23px}
 .credit{position:absolute;left:14px;bottom:0;font:500 10.5px/1 var(--ui);background:#fff;padding:5px 7px;border-radius:8px;pointer-events:none}
-#sheet{position:absolute;z-index:12;left:0;right:0;top:var(--ys);height:var(--ph);pointer-events:none}
-#bg{position:absolute;inset:0;background:#fff;border-radius:26px 26px 0 0;opacity:0;transition:opacity .18s}
+#sheet{position:sticky;bottom:var(--bt);height:var(--ph);pointer-events:none}
+#bg{position:absolute;inset:0;background:#fff;border-radius:26px 26px 0 0;opacity:0;transform:scaleX(.86);transition:opacity .14s,transform .28s var(--ease)}
 #grip{position:absolute;z-index:5;top:0;left:0;width:100%;height:30px;display:grid;justify-items:center;align-items:start;opacity:0;transition:opacity .18s}#grip i{width:40px;height:5px;margin-top:7px;border-radius:9px;background:#B4C0BE}
-#pane{position:absolute;inset:18px 0 0;overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s;scrollbar-width:none}#pane::-webkit-scrollbar{display:none}
+#pane{position:absolute;inset:18px 0 0;overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .1s,visibility .1s;scrollbar-width:none}#pane::-webkit-scrollbar{display:none}
 #list,#det{position:relative}#pane::after{content:"";display:block;height:calc(var(--gap) + 40px)}body[data-size="full"] #pane::after{height:110px}
-body:not([data-up="0"]) :is(#bg,#grip,#pane){opacity:1;visibility:visible;pointer-events:auto}body:not([data-up="0"]) #deck{opacity:0;visibility:hidden}
+body:not([data-up="0"]) :is(#bg,#grip,#pane){opacity:1;visibility:visible;pointer-events:auto}body:not([data-up="0"]) #deck{opacity:0;visibility:hidden;transition:opacity .08s,visibility .08s}body:not([data-up="0"]) #bg{transform:none}body:not([data-up="0"]) #pane{transition:opacity .2s .07s}
 /* pins */
 .mk{cursor:pointer;width:32px;height:32px}
 .mk .dot{height:32px;min-width:32px;width:max-content;padding:0 6px;border-radius:16px;background:var(--c);color:#fff;display:grid;place-items:center;font:700 14px/1 var(--ui);border:3px solid #fff;position:relative;left:50%;transform:translateX(-50%)}
@@ -57,14 +62,14 @@ body:not([data-up="0"]) :is(#bg,#grip,#pane){opacity:1;visibility:visible;pointe
 /* cards */
 #deck{position:absolute;z-index:3;left:0;right:0;top:0;padding-bottom:calc(14px + var(--sb));transition:opacity .18s,visibility .18s}
 .cards{position:relative;display:flex;gap:10px;padding:0 max(28px,calc(50vw - 230px));overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;pointer-events:auto}.cards::-webkit-scrollbar{display:none}
-.card{flex:none;width:calc(100vw - 56px);max-width:460px;scroll-snap-align:center;scroll-snap-stop:always;background:#fff;border-radius:24px;padding:10px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:13px;min-height:148px;align-items:center}
-.card .tn{width:104px;height:128px;border-radius:16px}.card{position:relative}.go{position:absolute;z-index:1;inset:0;border-radius:24px}.up{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:4px;height:32px;padding:0 12px 0 8px;border-radius:16px;background:var(--plum-t);color:var(--plum);font:700 13px/1 var(--ui);white-space:nowrap}.up::after{content:"";position:absolute;inset:-9px -10px}.up svg{width:15px;height:15px}
+.card{flex:none;width:calc(100vw - 56px);max-width:460px;scroll-snap-align:center;scroll-snap-stop:always;background:#fff;border-radius:24px;padding:20px 12px 12px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:13px;min-height:148px;align-items:center}
+.card .tn{width:104px;height:128px;border-radius:16px}.card{position:relative}.go{position:absolute;z-index:1;inset:0;border-radius:24px}.up{position:absolute;z-index:2;top:0;left:0;right:0;height:26px;display:grid;justify-items:center;align-items:start}.up i{width:40px;height:5px;margin-top:7px;border-radius:9px;background:#B4C0BE}
 .card .tt{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 13.5px/1.2 var(--ui);color:var(--ink-2)}
 .card b.h,.row b.h{display:flex;gap:7px;font:700 16.5px/1.22 var(--ui);margin:3px 0}
 .n{flex:none;min-width:21px;height:21px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 12px/1 var(--ui)}.n svg{width:13px;height:13px}
 .sub{display:block;font-size:13.5px;line-height:1.35;color:var(--ink-2)}
 .how{display:flex;gap:6px;align-items:center;font:600 13.5px/1.25 var(--ui);color:var(--c);margin-top:4px}.how svg{width:17px;height:17px;flex:none}
-.card.day{grid-template-columns:minmax(0,1fr);align-content:center;padding:14px 18px}.card h1,.lh h1{margin:0;font:400 30px/1.05 var(--disp)}.card h1 em,.lh h1 em{font:500 14px/1 var(--mono);color:var(--ink-3);margin-left:8px;vertical-align:4px}
+.card.day{grid-template-columns:minmax(0,1fr);align-content:center;padding:22px 18px 14px}.card h1,.lh h1{margin:0;font:400 30px/1.05 var(--disp)}.card h1 em,.lh h1 em{font:500 14px/1 var(--mono);color:var(--ink-3);margin-left:8px;vertical-align:4px}
 .card.day p,.lh p{margin:5px 0 0;color:var(--ink-2);font-size:14px}.card.day .hint{font-weight:600;color:var(--plum)}
 .tn{width:60px;height:60px;border-radius:13px;object-fit:cover;display:block;background-color:var(--sunk);background-position:center;background-size:260px auto;position:relative}
 .tn.ico{display:grid;place-items:center;color:var(--plum)}.tn.ico svg{width:28px;height:28px}
@@ -88,11 +93,12 @@ body:not([data-up="0"]) :is(#bg,#grip,#pane){opacity:1;visibility:visible;pointe
 .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.act{display:grid;justify-items:center;gap:6px;padding:12px 2px;border-radius:14px;background:var(--sunk);font:600 13px/1.1 var(--ui);color:var(--plum)}.act svg{width:20px;height:20px}.act.pri{background:var(--plum);color:#fff}
 .pics{display:flex;gap:10px;margin:14px -18px 0;padding:0 18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;scrollbar-width:none}.pics::-webkit-scrollbar{display:none}
 .pics figure{margin:0;flex:none;width:100%;scroll-snap-align:start}.pics.two figure{width:86%}.pics img{display:block;width:100%;height:230px;border-radius:16px;object-fit:cover;background:var(--sunk)}.pics figcaption{font-size:12.5px;color:var(--ink-3);margin:6px 0 0}.pics a{text-decoration:underline}
+.ig{display:block;width:100%;height:calc(66.7vw + 175px);border:0;border-radius:16px;margin-top:14px;background:var(--sunk)}.cap{font-size:12.5px;color:var(--ink-3);margin:6px 0 0}.cap a{text-decoration:underline}@media(min-width:900px){.ig{height:440px}}
 .bigmap{display:block;position:relative;margin-top:14px;height:180px;border-radius:16px;background-size:cover;background-position:center}.bigmap span{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;font:600 14.5px/1 var(--ui);color:var(--plum);padding:13px;border-radius:12px}.bigmap svg{width:19px;height:19px}
 .note{font-size:15.5px;margin:14px 0 0}.pts{margin:10px 0 0;padding:0 0 0 18px;font-size:14.5px;display:grid;gap:6px}
 .nx{display:block;width:100%;margin-top:18px;background:var(--plum);color:#fff;border-radius:14px;padding:15px;font:600 15px/1.2 var(--ui);text-align:center}
 .tag{align-self:center;background:var(--gold-t);color:var(--gold);font:700 12px/1 var(--ui);padding:4px 7px;border-radius:7px}
-@media(min-width:900px){html{scroll-snap-type:none}body{height:100vh;overflow:hidden}.sn,#grip,#deck,#bg{display:none}#map{height:100vh}.top{left:452px}#sheet{left:16px;right:auto;top:16px;height:calc(100vh - 32px);width:420px;pointer-events:auto;overflow-y:auto;background:#fff;border-radius:28px}#pane{position:static;opacity:1!important;visibility:visible!important}#pane::after{display:none}#over{position:fixed;left:436px;top:calc(100vh - 16px)}}
+@media(min-width:900px){html{scroll-snap-type:none}body{height:100vh;overflow:hidden}.sn,#grip,#deck,#bg,#fill,#fs{display:none}#flow{position:static;height:auto}#map{height:100vh}.top{left:452px}#sheet{position:absolute;z-index:12;left:16px;right:auto;top:16px;bottom:auto;height:calc(100vh - 32px);width:420px;pointer-events:auto;overflow-y:auto;background:#fff;border-radius:28px}#pane{position:static;opacity:1!important;visibility:visible!important}#pane::after{display:none}#over{position:fixed;left:436px;top:calc(100vh - 16px)}}
 @media(prefers-reduced-motion:reduce){#mt,#full{transition:none}}
 .credit span{display:block;font:600 12.5px/1 var(--ui);margin-bottom:5px}.credit span i{display:inline-block;width:24px;height:8px;border-radius:5px;border:2px solid var(--ink);background:#fff;margin-right:6px;vertical-align:-1px}
 </style>
@@ -100,7 +106,7 @@ body:not([data-up="0"]) :is(#bg,#grip,#pane){opacity:1;visibility:visible;pointe
 <body>
 <div id="map" aria-label="Map of Penang"></div>
 <span class="probe" id="probe"></span><span class="probe" id="small"></span><header class="top" id="top"><div id="menu"><div id="full"><div class="seg" role="tablist" id="seg"></div><div class="chips" id="chips" aria-label="Parts of the day"></div></div><button id="mt" aria-label="Show the menu"></button></div></header>
-<i class="sn" id="s0"></i><i class="sn" id="s1"></i><i class="sn" id="s2"></i><main id="sheet" aria-label="Itinerary"><div id="over"><div class="credit" id="credit"><span hidden><i></i>Way back</span>© OpenFreeMap, OpenStreetMap</div><div class="ctrls glass" id="ctrls"><button id="b3d" aria-label="Tilt the map">3D</button><button id="bfit" aria-label="Recentre the map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button></div></div><div id="bg"></div><button id="grip" aria-label="Change the sheet size"><i></i></button><div id="deck"><div class="cards" id="cards"></div></div><div id="pane"><div id="list"></div><section id="det" aria-label="Stop details" hidden></section></div></main>
+<i class="sn" id="s0"></i><i class="sn" id="s1"></i><i class="sn" id="s2"></i><div id="fill"></div><div id="flow"><div id="fs"></div><main id="sheet" aria-label="Itinerary"><div id="over"><div class="credit" id="credit"><span hidden><i></i>Way back</span>© OpenFreeMap, OpenStreetMap</div><div class="ctrls glass" id="ctrls"><button id="b3d" aria-label="Tilt the map">3D</button><button id="bfit" aria-label="Recentre the map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button></div></div><div id="bg"></div><button id="grip" aria-label="Change the sheet size"><i></i></button><div id="deck"><div class="cards" id="cards"></div></div><div id="pane"><div id="list"></div><section id="det" aria-label="Stop details" hidden></section></div></main></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 const W="https://commons.wikimedia.org/wiki/File:";
@@ -120,17 +126,24 @@ const GAL={
  wa:[ph("wa",PM,S2,"The_Whiteaways_Arcade_building_in_George_Town,_Penang_-_53830269698.jpg")],
  ch:[ph("ch2","Cmglee","CC BY-SA 3.0","Penang_City_Hall.jpg","City Hall by day"),ph("ch","LEE 003",S4,"Penang_City_Hall_(George_Town-Adelaide).jpg","From the other side")],
  fs:[ph("fs","LEE 003","CC BY 4.0","Penang_Central_Fire_Station_01.jpg"),ph("fs2","Yuliarhm","CC0","Balai_Bomba_(Central_Fire_Station)_Penang_Island.jpg","The front, from across the road")],
+ rioh:[ph("rioh","Sarah Stierch","CC BY 4.0","Jacob's_Restaurant_-_Jan_2019_-_Stierch_03.jpg","Pasta, not from Rioh")],
+ heim:[ph("heim","Freddie Marriage","CC0","Cup_saucer_and_coffee_art_(Unsplash).jpg","Coffee, not from Heim")],
+ off:[ph("off","Infrogmation of New Orleans","CC BY-SA 3.0","Retro_Active_Mens_Lounge_Opening_Store.JPG","A vintage shop, not this one")],
+ gw:[ph("gw","Rex Roof","CC BY 2.0","Digging_through_vintage_clothing_(3148383882).jpg","A vintage shop, not this one")],
+ fou:[ph("fou","Sandra Voogt","CC BY-SA 2.0","WLANL_-_Sandra_Voogt_-_Kunstcafé_-_Kunsthal_Rotterdam.jpg","A bagel, not from FOUNDERS")],
+ ag:[ph("ag","Mh","public domain","Padi_fields_kedah.jpg","Paddy fields in Kedah, not Kampung Agong")],
+ wq:[ph("wq","Vnonymous",S4,"Weld_Quay,_George_Town,_Penang.jpg","Weld Quay, the road outside, older photo")],
  kandar:[ph("kandar","Wee Hong",S4,"Nasi_kandar_at_foodcourt_FP_UPM.jpg","Nasi kandar, not from this shop")]};
 const dec=s=>{const o=[];let i=0,a=0,b=0;const n=()=>{let r=0,h=0,c;do{c=s.charCodeAt(i++)-63;r|=(c&31)<<h;h+=5}while(c>=32);return r&1?~(r>>1):r>>1};while(i<s.length){a+=n();b+=n();o.push([b/1e5,a/1e5])}return o};
 const P={
   kl:{name:"Kuala Lumpur",area:"",ll:[101.68690,3.13900],q:"Kuala Lumpur"},
   sunway:{name:"Sunway Carnival Mall",area:"Seberang Jaya",ll:[100.39796,5.39880],q:"Sunway Carnival Mall Seberang Jaya",g:"sunway"},
-  ag:{name:"Kampung Agong",area:"Penaga",mp:"ag",ll:[100.37914,5.53960],q:"Kampung Agong Penaga"},
-  wq:{name:"38 Weld Quay",area:"George Town",t:1,hotel:1,mp:"wq",ll:[100.34048,5.41380],q:"38 Pengkalan Weld George Town Penang"},
+  ag:{name:"Kampung Agong",area:"Penaga",ig:"kampungagong",g:"ag",ll:[100.37914,5.53960],q:"Kampung Agong Penaga"},
+  wq:{name:"38 Weld Quay",area:"George Town",t:1,hotel:1,g:"wq",ll:[100.34048,5.41380],q:"38 Pengkalan Weld George Town Penang"},
   rh:{name:"Rare Heritage",area:"107, Lebuh Victoria",t:1,hotel:1,ll:[100.33667,5.41213],q:"Rare Heritage House 107 Lebuh Victoria George Town"},
   chew:{name:"Chew Jetty",area:"Weld Quay",t:1,ll:[100.33977,5.41272],q:"Chew Jetty George Town",g:"chew"},
   tan:{name:"Tan Jetty",area:"Weld Quay",t:1,ll:[100.33962,5.41109],q:"Tan Jetty George Town",g:"tan"},
-  rioh:{name:"Rioh",area:"Lebuh Victoria",t:1,mp:"rioh",ll:[100.34049,5.41458],q:"Rioh Lebuh Victoria George Town"},
+  rioh:{name:"Rioh",area:"Lebuh Victoria",t:1,ig:"rioh.rioh.rioh",g:"rioh",ll:[100.34049,5.41458],q:"Rioh Lebuh Victoria George Town"},
   ch:{name:"City Hall",area:"Padang Kota Lama, Esplanade",t:1,ll:[100.34145,5.42199],q:"Penang City Hall Jalan Padang Kota Lama George Town",g:"ch"},
   sc:{name:"2 Beach Street",area:"Lebuh Pantai",t:1,ll:[100.34328,5.41859],q:"2 Beach Street George Town Penang",g:"sc"},
   wa:{name:"Whiteaways Arcade",area:"Beach Street",t:1,ll:[100.34225,5.41763],q:"The Whiteaways Arcade Beach Street George Town",g:"wa"},
@@ -140,12 +153,12 @@ const P={
   nk:{name:"Nasi Kandar Kg Melayu",area:"Ayer Itam",ll:[100.28433,5.40035],q:"Nasi Kandar Kampung Melayu Ayer Itam",g:"kandar"},
   khoo:{name:"Khoo Kongsi",area:"18, Cannon Square",t:1,ll:[100.33719,5.41457],q:"Leong San Tong Khoo Kongsi",g:"khoo"},
   mur:{name:"Armenian Street",area:"George Town",t:1,ll:[100.33828,5.41459],q:"Penang Street Art Children on Bicycle Lebuh Armenian George Town",g:"arm"},
-  heim:{name:"Heim",area:"54, Lebuh Melayu",t:1,mp:"heim",ll:[100.33507,5.41373],q:"Heim cafe Lebuh Melayu George Town"},
-  off:{name:"The Office Vintage",area:"2nd floor, 14 Jalan Cheong Fatt Tze",t:1,mp:"off",ll:[100.33322,5.41495],q:"The Office Vintage George Town"},
-  gw:{name:"Great Worn Vintage",area:"103, Jalan Pintal Tali",t:1,mp:"gw",ll:[100.33381,5.41659],q:"Great Worn Vintage George Town"},
+  heim:{name:"Heim",area:"54, Lebuh Melayu",t:1,ig:"heim.penang",g:"heim",ll:[100.33507,5.41373],q:"Heim cafe Lebuh Melayu George Town"},
+  off:{name:"The Office Vintage",area:"2nd floor, 14 Jalan Cheong Fatt Tze",t:1,ig:"theoffice.room452",g:"off",ll:[100.33322,5.41495],q:"The Office Vintage George Town"},
+  gw:{name:"Great Worn Vintage",area:"103, Jalan Pintal Tali",t:1,ig:"greatworn_",g:"gw",ll:[100.33381,5.41659],q:"Great Worn Vintage George Town"},
   pok:{name:"The Pokok",area:"Ferringhi Bay, Batu Ferringhi",ll:[100.24423,5.47126],q:"The Pokok by the beach Batu Ferringhi",g:"bf"},
   nc:{name:"News & Coffee",area:"UAB Building, Gat Lebuh China",t:1,ll:[100.34202,5.41566],q:"UAB Building Gat Lebuh China George Town",g:"uab"},
-  fou:{name:"The FOUNDERS",area:"17, Jalan Hutton",t:1,mp:"fou",ll:[100.33075,5.41955],q:"The FOUNDERS Hutton George Town"}
+  fou:{name:"The FOUNDERS",area:"17, Jalan Hutton",t:1,ig:"thefoundershutton",g:"fou",ll:[100.33075,5.41955],q:"The FOUNDERS Hutton George Town"}
 };
 // road and footpath routes from OpenStreetMap data (OSRM)
 const LINES={fri:[["d","ym}_@{{wcRuM_@uYpj@Ah|AaMfr@qoAsb@cyBm`@cQ{Quu@uHklAdCm}DsGeXiRmn@pSaaClP{NgEy}@xPlbAyR~LzFh~BaPln@qSdXhRxjGlCny@tHvOxQl`AbMvdCzr@jMqo@GkzAb^kv@dEin@xvBzOhfAn\\bZ{BdLzYtp@d]pHnT`KhlCgs@zwHuaApD}x@aRu]jAuf@}PsqBktAs\\im@"],
@@ -169,7 +182,7 @@ const DAYS=[
  {p:"wq",k:1,via:["ag>wq"],how:[["d","45 min drive, 41.5 km"]],t:"4:30",ap:"PM",title:"Check in",sub:"38 Weld Quay and Rare Heritage",note:"Ayman at 38 Weld Quay. Naqib and Abbas at Rare Heritage House, an 8 min walk away. Rest and freshen up before the jetties.",hot:1},
  {p:"chew",k:2,via:["wq>chew","rh>wq"],how:[["w","3 min from 38 Weld Quay"],["w","11 min from Rare Heritage"]],t:"6:00",ap:"PM",title:"Chew Jetty",sub:"Wooden village over the sea",note:"Go before it gets dark for photos.",pts:["Open to visitors 9am to 9pm.","People live here, so keep it down."]},
  {p:"tan",k:2,via:["chew>tan"],how:[["w","5 min walk, 0.4 km"]],t:"6:30",ap:"PM",e:"7:10",title:"Tan Jetty",sub:"The quiet one, best at dusk",note:"Long wooden walkway out to a small red hut.",pts:["No railing, so careful if it is wet.","Maghrib 7:14"]},
- {p:"rioh",k:2,via:["tan>rioh"],how:[["w","8 min walk, 0.6 km"]],t:"7:30",ap:"PM",title:"Dinner at Rioh",sub:"Pasta, rice bowls, good drinks",note:"From our café list, and a minute from 38 Weld Quay after.",pts:["Open 12pm to midnight on Friday.","Halal status not confirmed, so ask first.","fotopause, the 24 hour photo booth at 42 Lebuh Acheh, is an easy stop after."],planB:[{name:"Sutera, Armenian Street",why:"Listed as halal, open till 10pm.",q:"Sutera Restaurant Lebuh Armenian George Town"}]},
+ {p:"rioh",k:2,via:["tan>rioh"],how:[["w","8 min walk, 0.6 km"]],t:"7:30",ap:"PM",title:"Dinner at Rioh",sub:"Pasta, rice bowls, good drinks",note:"From our café list, and a minute from 38 Weld Quay after.",pts:["Open 12pm to midnight on Friday.","Several posts call it Muslim-owned, but ask to be sure.","fotopause, the 24 hour photo booth at 42 Lebuh Acheh, is an easy stop after."],planB:[{name:"Sutera, Armenian Street",why:"Listed as halal, open till 10pm.",q:"Sutera Restaurant Lebuh Armenian George Town"}]},
  {p:"ch",k:2,via:["rioh>ch"],how:[["w","14 min walk, 1.1 km"]],t:"9:00",ap:"PM",title:"City Hall at night",sub:"Photo spot: white building, lit up",note:"White colonial building facing the field and the sea. Town Hall is right next to it, so get both.",pts:["Shoot from the field across the road to fit the whole front.","About 15 min walk back to 38 Weld Quay, or take the car."],hot:1}]},
 {id:"sat",bm:"Sabtu",date:"26 Dec",date2:"2026-12-26",blurb:"Beach Street, hill, town, sunset",wx:"70% rain, 30°C",
  parts:[{n:"Beach Street",c:ORANGE,x:["wa>wq"]},{n:"Penang Hill",c:TEAL,x:["nk>wq"]},{n:"Town",c:PINK,x:["gw>wq"]},{n:"Sunset",c:BLUE}],
@@ -182,8 +195,8 @@ const DAYS=[
  {p:"fs",k:2,via:["wq>fs","rh>fs"],how:[["d","10 min drive back to town"],["w","3 min from 38 Weld Quay"],["w","7 min from Rare Heritage"]],t:"12:45",ap:"PM",title:"Fire station",sub:"Photo spot: red tower, murals",note:"Drop the car, short break, then start walking here. White and red fire station from 1908 with a tower. The lane beside it has the Bomba murals.",pts:["It is a working station, so keep clear of the doors.","Mind the motorbikes in the lane."],hot:1},
  {p:"khoo",k:2,via:["fs>khoo"],how:[["w","7 min walk, 0.5 km"]],t:"1:15",ap:"PM",e:"2:00",title:"Khoo Kongsi",sub:"The big clan house",note:"The most detailed roof and carvings in town, so give it time.",pts:["Open 9am to 5pm, has an entrance fee.","Zohor 1:21"]},
  {p:"mur",k:2,via:["khoo>mur"],how:[["w","4 min walk, 0.3 km"]],t:"2:10",ap:"PM",title:"Armenian Street",sub:"Murals and small shops",note:"The Children on Bicycle mural is here. There is usually a line for photos.",more:[{name:"Kapitan Keling Mosque",why:"Domes and minaret, a few min walk north",q:"Kapitan Keling Mosque George Town Penang"}],planB:[{name:"Pinang Peranakan Mansion",why:"Indoors if it rains. Open till 5:30pm.",q:"Pinang Peranakan Mansion"}]},
- {p:"heim",k:2,via:["mur>heim"],how:[["w","7 min walk, 0.5 km"]],t:"3:00",ap:"PM",title:"Coffee at Heim",sub:"Only if we feel like it",note:"Open 11am to 10pm on Saturday."},
- {p:"off",k:2,via:["heim>off"],how:[["w","5 min walk, 0.4 km"]],t:"3:45",ap:"PM",title:"The Office Vintage",sub:"Vintage clothes, 2nd floor",note:"Open 12pm to 9pm."},
+ {p:"heim",k:2,via:["mur>heim"],how:[["w","7 min walk, 0.5 km"]],t:"3:00",ap:"PM",title:"Coffee at Heim",sub:"Only if we feel like it",note:"Quiet, Japanese style, small garden at the back. Open 11am to 10pm on Saturday.",pts:["A post on their page calls it Muslim-owned."]},
+ {p:"off",k:2,via:["heim>off"],how:[["w","5 min walk, 0.4 km"]],t:"3:45",ap:"PM",title:"The Office Vintage",sub:"Vintage clothes, 2nd floor",note:"Open 12pm to 9pm. Ring the doorbell and walk upstairs."},
  {p:"gw",k:2,via:["off>gw"],how:[["w","4 min walk, 0.3 km"]],t:"4:15",ap:"PM",e:"4:45",title:"Great Worn Vintage",sub:"Denim, jackets, tees",note:"Two floors. Open 12pm to 9pm.",pts:["Asar 4:43","Leave by 4:45 so the car moves at 5:00. The beach road gets slow."]},
  {p:"pok",k:3,via:["wq>pok"],how:[["w","13 min walk to the car"],["d","20 to 60 min drive, 17.3 km"]],t:"6:00",ap:"PM",e:"9:00",title:"Sunset and dinner, The Pokok",sub:"On the beach, 6:30pm latest",note:"The sun sets around 7:15. Get a table facing the sea and stay for dinner.",pts:["Open 12pm to midnight.","It is a bar with food. Halal status not confirmed, so ask first.","A reviewer said there is no toilet inside.","Maghrib 7:15"],planB:[{name:"Santai Santai Cafe",why:"Same beach, about 5 min walk. Local food and a fire show. Halal not confirmed. +60 11-1069 3544",q:"Santai Santai Cafe Batu Ferringhi"},{name:"Summer Sea Cafe",why:"Same beach, bagels and fish and chips, open till 11:30pm. Halal not confirmed.",q:"Summer Sea Cafe Batu Ferringhi"}]}]},
 {id:"sun",bm:"Ahad",date:"27 Dec",date2:"2026-12-27",blurb:"Two easy stops by car, then home",wx:"85% rain, 30°C",
@@ -191,7 +204,7 @@ const DAYS=[
  stops:[
  {p:"wq",k:0,via:["rh>wq_d"],how:[["d","2 min drive from Rare Heritage"]],t:"9:00",ap:"AM",title:"Check out",sub:"Naqib and Abbas pick up Ayman",note:"Suggested time, so go later if you want to sleep in. Naqib and Abbas load the car at Rare Heritage, then pick up Ayman and his bags at 38 Weld Quay. No walking this morning.",hot:1},
  {p:"nc",k:0,via:["wq>nc"],how:[["d","2 min drive, 0.5 km"]],t:"9:15",ap:"AM",title:"News & Coffee",sub:"Barcelona pop-up, UAB Building",note:"It ends 28 Dec, so this is the last chance.",pts:["Open 8am to 6pm.","Allow a few min to find parking."]},
- {p:"fou",k:0,via:["nc>fou"],how:[["d","5 min drive, 1.6 km"]],t:"10:00",ap:"AM",e:"11:30",title:"Brunch at FOUNDERS",sub:"Bagels in an old bungalow",note:"Expect a queue. Open 9am to 11pm.",pts:["Parking there can be tricky, so drop someone off first to queue.","Bags are already in the car, so drive home straight from here."]},
+ {p:"fou",k:0,via:["nc>fou"],how:[["d","5 min drive, 1.6 km"]],t:"10:00",ap:"AM",e:"11:30",title:"Brunch at FOUNDERS",sub:"Bagels in an old bungalow",note:"Expect a queue. Open 9am to 11pm.",pts:["They host a run there at 6:30am that morning, so it may be packed.","Parking there can be tricky, so drop someone off first to queue.","Bags are already in the car, so drive home straight from here."]},
  {p:"kl",k:0,via:["fou>kl"],how:[["d","352 km, over 4 hours"]],t:"11:30",ap:"AM",title:"Drive home",sub:"Straight from FOUNDERS",note:"Check the PLUS app before leaving.",pts:["Zohor 1:22, stop at an R&R."]}]}];
 /* ---------- routes, cut at each stop: R["from>to"] ---------- */
 const R={};
@@ -217,7 +230,7 @@ const desk=()=>innerWidth>=900;
 const col=(d,s)=>d.parts[s.k].c;
 DAYS.forEach(d=>{let n=0;d.stops.forEach(s=>{s.n=P[s.p].hotel||s.p==="kl"?0:++n})});
 const badge=s=>s.n?'<span class="n">'+s.n+'</span>':P[s.p].hotel?'<span class="n">'+I.bed+'</span>':'';
-function thumb(s){const p=P[s.p],g=GAL[p.g];return g?'<img class="tn" src="t-'+g[0].f+'.jpg" alt="" width="104" height="128" loading="lazy" decoding="async">':p.mp?'<span class="tn mapt" style="background-image:url('+"m-"+p.mp+".jpg"+')"></span>':'<span class="tn ico">'+I.d+'</span>'}
+function thumb(s){const g=GAL[P[s.p].g];return g?'<img class="tn" src="t-'+g[0].f+'.jpg" alt="" width="104" height="128" loading="lazy" decoding="async">':'<span class="tn ico">'+I.d+'</span>'}
 const how=s=>(s.how||[]).map(([m,t])=>'<span class="how">'+I[m]+esc(t)+'</span>').join("");
 const ranges=a=>{const o=[];a.sort((x,y)=>x-y).forEach(n=>{const l=o[o.length-1];if(l&&l[1]===n-1)l[1]=n;else o.push([n,n])});return o.map(([x,y])=>x===y?x:x+(y-x>1?"–":", ")+y).join(", ")};
 const at=(d,s)=>{let [h,m]=s.t.split(":").map(Number);h=h%12+(s.ap==="PM"?12:0);return Date.parse(d.date2+"T"+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":00+08:00")};
@@ -233,7 +246,7 @@ for(const k in TILES){packed.sources[k]={type:"image",url:new URL(k+".webp",docu
 let map=null,ready=false,pins=[];
 try{map=new maplibregl.Map(Object.assign({container:"map",style:LIVE?"https://tiles.openfreemap.org/styles/liberty":packed,center:[100.34,5.42],zoom:10.5,minZoom:5.5,maxZoom:LIVE?18:17.6,attributionControl:false,fadeDuration:0,pixelRatio:Math.min(devicePixelRatio||1,2),maxPitch:LIVE?70:0,dragRotate:LIVE},LIVE?{}:{maxBounds:[[97,-3],[105,9]]}));if(!LIVE)map.touchZoomRotate.disableRotation()}catch(e){map=null}
 if(map){
- map.on("load",()=>{
+ map.once("style.load",()=>{
   map.addSource("route",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
   const w=(a,b)=>["interpolate",["linear"],["zoom"],10,a,15,b],L={"line-cap":"round","line-join":"round"},O=["get","o"],B=["==",["get","b"],1],V=["==",["get","v"],1],wv=(p,q,x,y)=>["interpolate",["linear"],["zoom"],10,["case",V,p,x],15,["case",V,q,y]];
   map.addLayer({id:"r1",type:"line",source:"route",layout:L,paint:{"line-color":["case",B,["get","c"],"#fff"],"line-width":wv(10.5,11.5,11,14),"line-offset":O}});
@@ -242,7 +255,7 @@ if(map){
   map.addLayer({id:"r3",type:"symbol",source:"route",layout:{"symbol-placement":"line","symbol-spacing":26,"icon-image":["concat","chev",["get","b"]],"icon-allow-overlap":true,"icon-ignore-placement":true,"icon-size":w(1.1,1.35),"icon-offset":["match",O,6,["literal",[0,5]],5,["literal",[0,4]],13,["literal",[0,10.5]],["literal",[0,0]]]}});
   if(LIVE)map.getStyle().layers.forEach(l=>{if(l.type==="fill-extrusion"||/^poi_r(7|20)/.test(l.id))map.setLayoutProperty(l.id,"visibility","none")});
   ready=true;draw(0)});
- let tt=0;map.on("move",()=>{const n=performance.now();if(n-tt>180){tt=n;tidy()}});map.on("moveend",()=>{tt=performance.now();tidy()});map.on("click",()=>{if(!desk()&&size!=="small")goTo("small")});
+ let tt=0;map.on("move",()=>{const n=performance.now();if(n-tt>180){tt=n;tidy()}});map.on("moveend",()=>{tt=performance.now();tidy();edge()});map.on("idle",edge);map.on("click",()=>{if(!desk()&&size!=="small")goTo("small")});
 }
 // what the map shows now: one hop, one part of the day, or the whole day
 function scene(){const lines=[],ps=[],seen={};
@@ -260,6 +273,7 @@ function scene(){const lines=[],ps=[],seen={};
 const mapH=()=>$("map").offsetHeight;
 function pad(){if(desk())return{top:140,bottom:50,left:500,right:90};
  return{top:pos(size==="small"?"small":"half")+st+10+(compact?44:menuH)+26,bottom:mapH()-T-YS+46,left:46,right:84}}
+function edge(){if(desk()||!ready)return;let c="#F8F4F0";if(LIVE){const w=map.getStyle().layers.filter(l=>l["source-layer"]==="water"&&l.type==="fill").map(l=>l.id);if(w.length&&map.queryRenderedFeatures([innerWidth/2,pos(size)+6],{layers:w}).length)c="#9EBDFF"}else c="#AAD3DF";document.documentElement.style.setProperty("--edge",c)}
 function draw(ms){if(!map||!ready)return;const s=scene();
  map.getSource("route").setData({type:"FeatureCollection",features:s.lines.map(l=>({type:"Feature",properties:{c:l.c,o:l.o,b:l.b,v:cur<0?1:0},geometry:{type:"LineString",coordinates:l.co}}))});
  pins.forEach(p=>p.m.remove());
@@ -289,11 +303,10 @@ function nav(){$("seg").innerHTML=DAYS.map(d=>'<button role="tab" data-d="'+d.id
 function chips(){const c=$("chips");c.hidden=D.parts.length<2;
  const k=cur>=0?D.stops[cur].k:part;c.innerHTML='<button data-k="-1" style="--c:#14191A" aria-pressed="'+(cur<0&&part<0)+'">Whole day</button>'+D.parts.map((p,i)=>'<button data-k="'+i+'" style="--c:'+p.c+'" aria-pressed="'+(k===i)+'"><i></i>'+esc(p.n)+' '+ranges(D.stops.filter(s=>s.k===i&&s.n).map(s=>s.n))+'</button>').join("");
  c.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>setPart(+b.dataset.k)));$("mt").innerHTML="<b>"+D.bm+"</b>"+(k>=0&&D.parts.length>1?'<i style="--c:'+D.parts[k].c+'"></i>'+esc(D.parts[k].n):" "+D.date);const on=c.querySelector("[aria-pressed=true]");if(on)c.scrollTo({left:on.offsetLeft-40,behavior:"smooth"})}
-const up=sv('<path d="m6 15 6-6 6 6"/>',2.6);
 const numN=()=>Math.max(...D.stops.map(s=>s.n)),stopNo=s=>s.n?"Stop "+s.n+" of "+numN():esc(s.title);
 function build(){const nx=nextIdx(D),N=D.stops.length;
- const pill=t=>'<button class="up" aria-label="Open the full list">'+up+t+'</button>';
- $("cards").innerHTML='<div class="card day"><div><span class="tt"><h1>'+D.bm+'<em>'+D.date+'</em></h1>'+pill("List")+'</span><p>'+esc(D.blurb)+'</p><p><b>'+D.wx+'</b></p><p class="hint">Swipe left to go stop by stop</p></div></div>'+D.stops.map((s,i)=>'<div class="card" style="--c:'+col(D,s)+'"><button class="go" data-i="'+i+'" aria-label="'+esc(s.title)+', details"></button>'+thumb(s)+'<span><span class="tt"><span>'+(i===nx?'<span class="tag">Next</span> ':'')+s.t+' '+s.ap+'</span>'+pill(s.n?s.n+" of "+numN():"List")+'</span><b class="h">'+badge(s)+'<span>'+esc(s.title)+'</span></b><span class="sub">'+esc(s.sub)+'</span>'+how(s)+'</span></div>').join("");
+ const bar='<button class="up" aria-label="Open the full list"><i></i></button>',cnt=s=>'<span>'+(s.n?s.n+" of "+numN():"")+'</span>';
+ $("cards").innerHTML='<div class="card day">'+bar+'<div><h1>'+D.bm+'<em>'+D.date+'</em></h1><p>'+esc(D.blurb)+'</p><p><b>'+D.wx+'</b></p><p class="hint">Swipe left for each stop, pull up for the list</p></div></div>'+D.stops.map((s,i)=>'<div class="card" style="--c:'+col(D,s)+'"><button class="go" data-i="'+i+'" aria-label="'+esc(s.title)+', details"></button>'+bar+thumb(s)+'<span><span class="tt"><span>'+(i===nx?'<span class="tag">Next</span> ':'')+s.t+' '+s.ap+'</span>'+cnt(s)+'</span><b class="h">'+badge(s)+'<span>'+esc(s.title)+'</span></b><span class="sub">'+esc(s.sub)+'</span>'+how(s)+'</span></div>').join("");
  let h='<div class="lh"><h1>'+D.bm+'<em>'+D.date+'</em></h1><p>'+esc(D.blurb)+', <b>'+D.wx+'</b></p></div>',lk=-1;
  D.stops.forEach((s,i)=>{const c=' style="--c:'+col(D,s)+'"';if(s.k!==lk&&D.parts.length>1){h+='<h3 class="ph3"'+c+'><i></i>'+esc(D.parts[s.k].n)+'</h3>'}lk=s.k;
   if(s.how)h+='<div class="lg"'+c+'>'+how(s)+'</div>';
@@ -314,12 +327,12 @@ const pos=z=>T+YS-(z==="small"?YS:z==="half"?YH:YF),scr=()=>desk()?$("sheet"):$(
 function anchor(i){const r=i>=0&&$("list").querySelector('.row[data-i="'+i+'"]');if(!r)return 0;let e=r,p=r.previousElementSibling;if(p&&p.classList.contains("lg")){e=p;p=p.previousElementSibling}if(p&&p.classList.contains("ph3"))e=p;return Math.max(0,e.offsetTop-4)}
 function measure(){const R=document.documentElement.style,g=$("probe");st=parseFloat(getComputedStyle(g).paddingTop)||0;LV=g.offsetHeight;SV=$("small").offsetHeight;menuH=$("full").offsetHeight;
  $("menu").style.setProperty("--fh",menuH+"px");YS=SV-$("deck").offsetHeight;YH=Math.min(Math.round(SV*.45),YS-90);YF=62+st;
- const v={"--ys":T+YS,"--s0":pos("small"),"--s1":pos("half"),"--s2":pos("full"),"--dh":pos("full")+LV,"--ph":LV-YF,"--gap":YH-YF+LV-SV};for(const k in v)R.setProperty(k,v[k]+"px");if(!desk())scrollTo({top:pos(size),behavior:"instant"})}
+ const v={"--ys":T+YS,"--s0":pos("small"),"--s1":pos("half"),"--s2":pos("full"),"--dh":pos("full")+LV,"--ph":LV-YF,"--gap":YH-YF+LV-SV,"--bt":SV-YS-(LV-YF),"--fl":T+LV+100};for(const k in v)R.setProperty(k,v[k]+"px");if(!desk())scrollTo({top:pos(size),behavior:"instant"})}
 function setCompact(v){if(desk())v=false;if(v===compact)return;compact=v;document.body.dataset.compact=v?1:0;$("full").inert=v}
 function goTo(z){if(desk())return;if(Math.abs(scrollY-pos(z))<3){enter(z);return}scrollTo({top:pos(z),behavior:calm()?"instant":"smooth"})}
-function frame(){if(desk())return;const y=scrollY,a=pos("small"),h=pos("half"),u=y>a+(h-a)*.22?(y>h+(pos("full")-h)*.35?2:1):0;
+function frame(){if(desk())return;const y=scrollY,a=pos("small"),h=pos("half"),u=y>a+(h-a)*.1?(y>h+(pos("full")-h)*.35?2:1):0;
  if(u!==upz){if(!u!==!upz||upz===null)setCompact(u>0);upz=u;document.body.dataset.up=u}
- clearTimeout(frame.t);frame.t=setTimeout(settle,120)}
+ if(!touching&&y<=T+3&&size!=="small")enter("small");clearTimeout(frame.t);frame.t=setTimeout(settle,120)}
 function settle(){if(desk()||touching)return;const y=scrollY,z=["small","half","full"].sort((p,q)=>Math.abs(pos(p)-y)-Math.abs(pos(q)-y))[0];
  if(Math.abs(pos(z)-y)>3){goTo(z);return}enter(z)}
 function enter(z){if(z===size)return;const was=size;size=z;document.body.dataset.size=z;
@@ -337,8 +350,10 @@ function leave(){open=false;$("det").hidden=true;$("list").hidden=false}
 function detail(i,same){const s=D.stops[i],p=P[s.p],g=GAL[p.g],pr=D.stops[i-1],nx=D.stops[i+1];cur=i;part=-1;const from=open?null:size;open=true;if(from)detail.from=from;
  const lastM=s.how?s.how[s.how.length-1][0]:"d",fromK=s.via?s.via[0].split(">")[0]:pr?pr.p:null,to=s.via?P[s.via[0].replace("_d","").split(">")[1]].q:p.q;
  let h='<div class="dt"><span>'+stopNo(s)+'</span><button id="dp" aria-label="Previous stop"'+(pr?'':' disabled')+'>'+I.l+'</button><button id="dn" aria-label="Next stop"'+(nx?'':' disabled')+'>'+I.r+'</button><button id="dx" aria-label="Close">'+I.x+'</button></div><div style="--c:'+col(D,s)+'"><h2>'+esc(s.title)+'</h2><div class="when">'+s.t+' '+s.ap+(s.e?' to '+s.e:'')+'</div><span class="sub">'+esc(p.name)+(p.area?', '+esc(p.area):'')+'</span>'+how(s);
- h+='<div class="acts"><a class="act pri" target="_blank" rel="noopener" href="'+(fromK?gdir(P[fromK].q,to,lastM==="w"):gmaps(p.q))+'">'+I.nav+'Directions</a><a class="act" target="_blank" rel="noopener" href="'+gmaps(p.q)+'">'+I.pin+'Google Maps</a><a class="act" target="_blank" rel="noopener" href="'+gphotos(p.name+" "+(p.area||""))+'">'+I.img+'More photos</a></div>';
- if(g)h+='<div class="pics'+(g.length>1?' two':'')+'">'+g.map(x=>'<figure><img src="p-'+x.f+'.jpg" alt="'+esc(x.c||p.name)+'" decoding="async"><figcaption>'+(x.c?esc(x.c)+'. ':'')+'Photo: <a target="_blank" rel="noopener" href="'+esc(x.p)+'">'+esc(x.a)+'</a>, '+x.l+'</figcaption></figure>').join('')+'</div>';else if(p.mp)h+='<a class="bigmap" style="background-image:url('+"m-"+p.mp+".jpg"+')" target="_blank" rel="noopener" href="'+gphotos(p.name+" "+(p.area||"")+" Penang")+'"><span>'+I.img+'See real photos on Google</span></a>';
+ h+='<div class="acts"><a class="act pri" target="_blank" rel="noopener" href="'+(fromK?gdir(P[fromK].q,to,lastM==="w"):gmaps(p.q))+'">'+I.nav+'Directions</a><a class="act" target="_blank" rel="noopener" href="'+gmaps(p.q)+'">'+I.pin+'Google Maps</a><a class="act" target="_blank" rel="noopener" href="'+(p.ig?"https://www.instagram.com/"+p.ig+"/":gphotos(p.name+" "+(p.area||"")))+'">'+I.img+(p.ig?'Instagram':'More photos')+'</a></div>';
+ const cred=x=>(x.c?esc(x.c)+'. ':'')+'Photo: <a target="_blank" rel="noopener" href="'+esc(x.p)+'">'+esc(x.a)+'</a>, '+x.l;
+ if(p.ig&&LIVE)h+='<iframe class="ig" src="https://www.instagram.com/'+p.ig+'/embed/" title="'+esc(p.name)+' on Instagram" loading="lazy" scrolling="no"></iframe><p class="cap">Latest posts from @'+p.ig+' on Instagram. Card picture: '+cred(g[0])+'</p>';
+ else if(g)h+='<div class="pics'+(g.length>1?' two':'')+'">'+g.map(x=>'<figure><img src="p-'+x.f+'.jpg" alt="'+esc(x.c||p.name)+'" decoding="async"><figcaption>'+cred(x)+'</figcaption></figure>').join('')+'</div>';
  h+='<p class="note">'+esc(s.note)+'</p>'+(s.pts?'<ul class="pts">'+s.pts.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'');
  const box=(t,a)=>'<div class="pb"><h4>'+t+'</h4>'+a.map(b=>'<div class="pbi"><div><b>'+esc(b.name)+'</b><span>'+esc(b.why)+'</span></div><a target="_blank" rel="noopener" href="'+gmaps(b.q)+'">Maps</a></div>').join("")+'</div>';
  if(s.more)h+=box("More buildings for photos",s.more);if(s.planB)h+=box("Backup",s.planB);if(s.hot)h+=box("Our hotels",HOTELS);if(nx)h+='<button class="nx" id="dn2">Next: '+esc(nx.title)+', '+nx.t+' '+nx.ap+'</button>';
