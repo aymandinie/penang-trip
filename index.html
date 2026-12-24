@@ -20,11 +20,12 @@
 <style>
 :root{color-scheme:light;--card:#fff;--sunk:#F2F4F2;--line:#E4E8E5;--ink:#14191A;--ink-2:#4F5A5C;--ink-3:#5F6B6B;--plum:#0B6B63;--plum-t:#E2F2EF;--gold:#9A5E00;--gold-t:#FCF1DD;--disp:"DM Serif Display",Georgia,serif;--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.2,.8,.2,1);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}[hidden]{display:none!important}
-html{background:#fff}body{margin:0}
-body{background:#fff;color:var(--ink);font:15px/1.45 var(--ui);-webkit-font-smoothing:antialiased}
+html{background:#F3F1EC;scroll-snap-type:y mandatory}body{margin:0;position:relative;height:var(--dh,200vh)}
+body{color:var(--ink);font:15px/1.45 var(--ui);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--plum);outline-offset:2px;border-radius:10px}
-#map{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:1;background:#fff}
+#map{position:absolute;left:0;right:0;top:0;height:calc(100vh + 70px);height:calc(100lvh + 70px);z-index:1;background:#F3F1EC}
+.sn{position:absolute;left:0;width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}#s0{top:var(--s0)}#s1{top:var(--s1)}#s2{top:var(--s2)}
 .probe{position:absolute;top:0;width:1px;visibility:hidden;pointer-events:none}#probe{box-sizing:border-box;height:100vh;height:100lvh;padding:var(--st) 0 var(--sb)}#small{height:100vh;height:100svh}
 .glass{background:#fff}
 .top{position:fixed;z-index:10;top:calc(var(--st) + 10px);left:12px;right:12px;display:flex;justify-content:center;pointer-events:none}
@@ -38,19 +39,15 @@ body[data-compact="1"] #full{opacity:0;transform:scale(.7,.5);pointer-events:non
 .chips{pointer-events:auto;display:flex;gap:6px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:2px;justify-self:stretch;border-radius:22px}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;min-height:38px;padding:0 13px;border-radius:99px;background:var(--sunk);font:600 13px/1 var(--ui);display:flex;align-items:center;gap:7px;border:2px solid var(--sunk)}
 .chips i{width:11px;height:11px;border-radius:50%;background:var(--c)}.chips [aria-pressed=true]{border-color:var(--c);color:var(--c);background:#fff}
-#over{position:fixed;z-index:9;left:0;right:0;top:0;height:0;pointer-events:none;transition:opacity .2s}
+#over{position:absolute;left:0;right:0;top:-10px;height:0;pointer-events:none;transition:opacity .2s,visibility .2s}body[data-up="2"] #over{opacity:0;visibility:hidden}
 .ctrls{position:absolute;right:14px;bottom:0;pointer-events:auto;border-radius:24px;overflow:hidden;display:grid}.ctrls button{width:46px;height:46px;display:grid;place-items:center;font:700 14px/1 var(--ui)}.ctrls svg{width:23px;height:23px}
 .credit{position:absolute;left:14px;bottom:0;font:500 10.5px/1 var(--ui);background:#fff;padding:5px 7px;border-radius:8px;pointer-events:none}
-.an #sheet,.an #over,.an #ctrls{transition:transform .38s var(--ease),opacity .2s}.an #deck,.an #list,.an #det,.an #bg,.an #cc{transition:opacity .2s}
-#sheet{position:fixed;z-index:12;left:0;right:0;top:0;height:100vh;height:100lvh;will-change:transform;pointer-events:none}
-#bg{position:absolute;inset:0;background:#fff;border-radius:26px 26px 0 0;opacity:0;will-change:opacity}
-#grip{position:absolute;z-index:5;top:0;left:50%;width:190px;margin-left:-95px;height:46px;touch-action:none;cursor:grab;pointer-events:auto;display:grid;justify-items:center;align-items:start}
-#grip>*{grid-area:1/1}#grip i{width:40px;height:5px;margin-top:7px;border-radius:9px;background:#B4C0BE;opacity:0}
-#cc{display:flex;align-items:center;gap:6px;background:#fff;border-radius:19px;height:38px;padding:0 16px 0 11px;font:600 14px/1 var(--ui);white-space:nowrap}#cc svg{width:17px;height:17px;color:var(--plum)}
-body[data-up="1"] #grip{left:0;width:100%;margin:0;height:30px}body[data-up="1"] #grip i{opacity:1}
-body[data-up="1"] #sheet{pointer-events:auto}
-#body{position:absolute;inset:18px 0 0;overflow:hidden;overflow:clip}body:not([data-up="1"]) #body{inset:0}
-#list,#det{position:absolute;left:0;right:0;top:0;will-change:transform}
+#sheet{position:absolute;z-index:12;left:0;right:0;top:var(--ys);height:var(--ph);pointer-events:none}
+#bg{position:absolute;inset:0;background:#fff;border-radius:26px 26px 0 0;opacity:0;transition:opacity .18s}
+#grip{position:absolute;z-index:5;top:0;left:0;width:100%;height:30px;display:grid;justify-items:center;align-items:start;opacity:0;transition:opacity .18s}#grip i{width:40px;height:5px;margin-top:7px;border-radius:9px;background:#B4C0BE}
+#pane{position:absolute;inset:18px 0 0;overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s;scrollbar-width:none}#pane::-webkit-scrollbar{display:none}
+#list,#det{position:relative}#pane::after{content:"";display:block;height:calc(var(--gap) + 40px)}body[data-size="full"] #pane::after{height:110px}
+body:not([data-up="0"]) :is(#bg,#grip,#pane){opacity:1;visibility:visible;pointer-events:auto}body:not([data-up="0"]) #deck{opacity:0;visibility:hidden}
 /* pins */
 .mk{cursor:pointer;width:32px;height:32px}
 .mk .dot{height:32px;min-width:32px;width:max-content;padding:0 6px;border-radius:16px;background:var(--c);color:#fff;display:grid;place-items:center;font:700 14px/1 var(--ui);border:3px solid #fff;position:relative;left:50%;transform:translateX(-50%)}
@@ -58,10 +55,11 @@ body[data-up="1"] #sheet{pointer-events:auto}
 .mk.to{z-index:3}.mk.to .dot{height:42px;min-width:42px;margin-top:-5px;border-radius:21px;font-size:18px}.mk.to .dot svg{width:22px;height:22px}
 .mk .lab{position:absolute;white-space:nowrap;font:600 13px/1 var(--ui);background:#fff;padding:7px 10px;border-radius:99px;visibility:hidden}
 /* cards */
-#deck{position:absolute;z-index:3;left:0;right:0;top:0;padding:46px 0 14px;will-change:opacity}
+#deck{position:absolute;z-index:3;left:0;right:0;top:0;padding-bottom:calc(14px + var(--sb));transition:opacity .18s,visibility .18s}
 .cards{position:relative;display:flex;gap:10px;padding:0 max(28px,calc(50vw - 230px));overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;pointer-events:auto}.cards::-webkit-scrollbar{display:none}
 .card{flex:none;width:calc(100vw - 56px);max-width:460px;scroll-snap-align:center;scroll-snap-stop:always;background:#fff;border-radius:24px;padding:10px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:13px;min-height:148px;align-items:center}
-.card .tn{width:104px;height:128px;border-radius:16px}.card .tt{display:flex;justify-content:space-between;font:600 13.5px/1.2 var(--ui);color:var(--ink-2)}
+.card .tn{width:104px;height:128px;border-radius:16px}.card{position:relative}.go{position:absolute;z-index:1;inset:0;border-radius:24px}.up{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:4px;height:32px;padding:0 12px 0 8px;border-radius:16px;background:var(--plum-t);color:var(--plum);font:700 13px/1 var(--ui);white-space:nowrap}.up::after{content:"";position:absolute;inset:-9px -10px}.up svg{width:15px;height:15px}
+.card .tt{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 13.5px/1.2 var(--ui);color:var(--ink-2)}
 .card b.h,.row b.h{display:flex;gap:7px;font:700 16.5px/1.22 var(--ui);margin:3px 0}
 .n{flex:none;min-width:21px;height:21px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 12px/1 var(--ui)}.n svg{width:13px;height:13px}
 .sub{display:block;font-size:13.5px;line-height:1.35;color:var(--ink-2)}
@@ -94,7 +92,7 @@ body[data-up="1"] #sheet{pointer-events:auto}
 .note{font-size:15.5px;margin:14px 0 0}.pts{margin:10px 0 0;padding:0 0 0 18px;font-size:14.5px;display:grid;gap:6px}
 .nx{display:block;width:100%;margin-top:18px;background:var(--plum);color:#fff;border-radius:14px;padding:15px;font:600 15px/1.2 var(--ui);text-align:center}
 .tag{align-self:center;background:var(--gold-t);color:var(--gold);font:700 12px/1 var(--ui);padding:4px 7px;border-radius:7px}
-@media(min-width:900px){.top{left:452px}#sheet{left:16px!important;right:auto!important;top:16px!important;bottom:16px!important;width:420px;height:auto;transform:none!important;pointer-events:auto;overflow-y:auto;background:#fff;border-radius:28px!important}#grip,#deck,#bg{display:none}#body{position:static}#list,#det{position:static;transform:none!important;opacity:1!important;visibility:visible!important}#over{top:auto;bottom:16px;transform:none!important;opacity:1!important}#ctrls{transform:none!important}.credit{left:452px}}
+@media(min-width:900px){html{scroll-snap-type:none}body{height:100vh;overflow:hidden}.sn,#grip,#deck,#bg{display:none}#map{height:100vh}.top{left:452px}#sheet{left:16px;right:auto;top:16px;height:calc(100vh - 32px);width:420px;pointer-events:auto;overflow-y:auto;background:#fff;border-radius:28px}#pane{position:static;opacity:1!important;visibility:visible!important}#pane::after{display:none}#over{position:fixed;left:436px;top:calc(100vh - 16px)}}
 @media(prefers-reduced-motion:reduce){#mt,#full{transition:none}}
 .credit span{display:block;font:600 12.5px/1 var(--ui);margin-bottom:5px}.credit span i{display:inline-block;width:24px;height:8px;border-radius:5px;border:2px solid var(--ink);background:#fff;margin-right:6px;vertical-align:-1px}
 </style>
@@ -102,8 +100,7 @@ body[data-up="1"] #sheet{pointer-events:auto}
 <body>
 <div id="map" aria-label="Map of Penang"></div>
 <span class="probe" id="probe"></span><span class="probe" id="small"></span><header class="top" id="top"><div id="menu"><div id="full"><div class="seg" role="tablist" id="seg"></div><div class="chips" id="chips" aria-label="Parts of the day"></div></div><button id="mt" aria-label="Show the menu"></button></div></header>
-<div id="over"><div class="credit" id="credit"><span hidden><i></i>Way back</span>© OpenFreeMap, OpenStreetMap</div><div class="ctrls glass" id="ctrls"><button id="b3d" aria-label="Tilt the map">3D</button><button id="bfit" aria-label="Recentre the map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button></div></div>
-<div id="space"></div><main id="sheet" aria-label="Itinerary"><div id="bg"></div><button id="grip" aria-label="Pull up for the list"><span id="cc" aria-live="polite"></span><i></i></button><div id="body"><div id="deck"><div class="cards" id="cards"></div></div><div id="list"></div><section id="det" aria-label="Stop details" hidden></section></div></main>
+<i class="sn" id="s0"></i><i class="sn" id="s1"></i><i class="sn" id="s2"></i><main id="sheet" aria-label="Itinerary"><div id="over"><div class="credit" id="credit"><span hidden><i></i>Way back</span>© OpenFreeMap, OpenStreetMap</div><div class="ctrls glass" id="ctrls"><button id="b3d" aria-label="Tilt the map">3D</button><button id="bfit" aria-label="Recentre the map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button></div></div><div id="bg"></div><button id="grip" aria-label="Change the sheet size"><i></i></button><div id="deck"><div class="cards" id="cards"></div></div><div id="pane"><div id="list"></div><section id="det" aria-label="Stop details" hidden></section></div></main>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 const W="https://commons.wikimedia.org/wiki/File:";
@@ -189,13 +186,13 @@ const DAYS=[
  {p:"off",k:2,via:["heim>off"],how:[["w","5 min walk, 0.4 km"]],t:"3:45",ap:"PM",title:"The Office Vintage",sub:"Vintage clothes, 2nd floor",note:"Open 12pm to 9pm."},
  {p:"gw",k:2,via:["off>gw"],how:[["w","4 min walk, 0.3 km"]],t:"4:15",ap:"PM",e:"4:45",title:"Great Worn Vintage",sub:"Denim, jackets, tees",note:"Two floors. Open 12pm to 9pm.",pts:["Asar 4:43","Leave by 4:45 so the car moves at 5:00. The beach road gets slow."]},
  {p:"pok",k:3,via:["wq>pok"],how:[["w","13 min walk to the car"],["d","20 to 60 min drive, 17.3 km"]],t:"6:00",ap:"PM",e:"9:00",title:"Sunset and dinner, The Pokok",sub:"On the beach, 6:30pm latest",note:"The sun sets around 7:15. Get a table facing the sea and stay for dinner.",pts:["Open 12pm to midnight.","It is a bar with food. Halal status not confirmed, so ask first.","A reviewer said there is no toilet inside.","Maghrib 7:15"],planB:[{name:"Santai Santai Cafe",why:"Same beach, about 5 min walk. Local food and a fire show. Halal not confirmed. +60 11-1069 3544",q:"Santai Santai Cafe Batu Ferringhi"},{name:"Summer Sea Cafe",why:"Same beach, bagels and fish and chips, open till 11:30pm. Halal not confirmed.",q:"Summer Sea Cafe Batu Ferringhi"}]}]},
-{id:"sun",bm:"Ahad",date:"27 Dec",date2:"2026-12-27",blurb:"Two easy stops, then home",wx:"85% rain, 30°C",
- parts:[{n:"Coffee, brunch",c:ORANGE,x:["fou>wq"]}],
+{id:"sun",bm:"Ahad",date:"27 Dec",date2:"2026-12-27",blurb:"Two easy stops by car, then home",wx:"85% rain, 30°C",
+ parts:[{n:"Coffee, brunch",c:ORANGE}],
  stops:[
- {p:"wq",k:0,via:["rh>wq"],how:[["w","8 min from Rare Heritage"]],t:"9:00",ap:"AM",title:"Check out",sub:"Suggested time, bags in the car first",note:"Just a suggestion, so go later if you want to sleep in. Load everything into the car at 38 Weld Quay, then walk to coffee.",hot:1},
- {p:"nc",k:0,via:["wq>nc"],how:[["w","5 min walk, 0.4 km"]],t:"9:15",ap:"AM",title:"News & Coffee",sub:"Barcelona pop-up, UAB Building",note:"It ends 28 Dec, so this is the last chance.",pts:["Open 8am to 6pm."]},
- {p:"fou",k:0,via:["nc>fou"],how:[["w","20 min walk, 1.5 km"]],t:"10:00",ap:"AM",e:"11:10",title:"Brunch at FOUNDERS",sub:"Bagels in an old bungalow",note:"Expect a queue. Open 9am to 11pm.",pts:["Leave by 11:10 to walk back to the car."],planB:[{name:"Drive over instead",why:"If it rains. Parking there can be tricky.",q:"The FOUNDERS Hutton George Town"}]},
- {p:"kl",k:0,via:["wq>kl"],how:[["w","18 min walk to the car"],["d","352 km, over 4 hours"]],t:"11:30",ap:"AM",title:"Drive home",sub:"Back to KL",note:"Check the PLUS app before leaving.",pts:["Zohor 1:22, stop at an R&R."]}]}];
+ {p:"wq",k:0,via:["rh>wq_d"],how:[["d","2 min drive from Rare Heritage"]],t:"9:00",ap:"AM",title:"Check out",sub:"Naqib and Abbas pick up Ayman",note:"Suggested time, so go later if you want to sleep in. Naqib and Abbas load the car at Rare Heritage, then pick up Ayman and his bags at 38 Weld Quay. No walking this morning.",hot:1},
+ {p:"nc",k:0,via:["wq>nc"],how:[["d","2 min drive, 0.5 km"]],t:"9:15",ap:"AM",title:"News & Coffee",sub:"Barcelona pop-up, UAB Building",note:"It ends 28 Dec, so this is the last chance.",pts:["Open 8am to 6pm.","Allow a few min to find parking."]},
+ {p:"fou",k:0,via:["nc>fou"],how:[["d","5 min drive, 1.6 km"]],t:"10:00",ap:"AM",e:"11:30",title:"Brunch at FOUNDERS",sub:"Bagels in an old bungalow",note:"Expect a queue. Open 9am to 11pm.",pts:["Parking there can be tricky, so drop someone off first to queue.","Bags are already in the car, so drive home straight from here."]},
+ {p:"kl",k:0,via:["fou>kl"],how:[["d","352 km, over 4 hours"]],t:"11:30",ap:"AM",title:"Drive home",sub:"Straight from FOUNDERS",note:"Check the PLUS app before leaving.",pts:["Zohor 1:22, stop at an R&R."]}]}];
 /* ---------- routes, cut at each stop: R["from>to"] ---------- */
 const R={};
 function cut(m,s,names){const c=dec(s);P._=P._||{ll:c[c.length-1]};let last=0;names.slice(1).forEach((k,n)=>{const ll=P[k].ll;let bi=Math.min(last+1,c.length-1),bd=9;
@@ -205,8 +202,8 @@ function cut(m,s,names){const c=dec(s);P._=P._||{ll:c[c.length-1]};let last=0;na
 cut("d",L.fri[0][1],["sunway","ag","wq"]);cut("w",L.fri[1][1],["wq","chew","tan","_"]);cut("w",L.fri[2][1],["rh","wq"]);cut("w","iz_`@sqlcRA?i@f@e@\\@@OJuBxAIDm@^_@XiA~@QSMOMMEGEEEGEIAAUa@g@aAo@aAEGQ[KOGI]e@e@s@OQGK[i@PK",["tan","rioh"]);
 cut("d",L.sat[0][1],["wq","hill","nk","wq","pok"]);cut("w",L.sat[1][1],["wq","khoo","mur","heim","off","gw"]);cut("w",L.sat[3][1],["wq","ali"]);cut("w",L.sat[4][1],["rh","ali"]);cut("w",L.sat[6][1],["rh","khoo"]);cut("w",L.sat[7][1],["gw","wq"]);
 cut("w","uda`@gemcRGKUYc@q@IDBBMFGKMQQSPRLPFJLGCCHEb@p@TXNREDGH|@|@AB??@CVZFKDED?HHHF?BlBxBPRF?FA@BFFBDCB?D?Bd@z@z@xALRfAfBCB`@n@GBLRRZlAy@BCVSFGx@q@OQXM^UXOf@_@DA",["ali","sc","wa","fs","wq"]);
-cut("w","_ca`@mbmcR@CVZFKDED?HHHF?BlBxBPRF?FA@BFFBD\\Y\\Yp@m@BAD?DGHG@Bn@bAHJNVX`@A@RVJLBAl@p@JNEDBD@BX`@lAs@DAXh@HLf@_@DA",["wa","wq"]);cut("w","m```@k_lcRWg@EMQ[mA_Cu@gAQSMOMMEGEEEGEIAAUa@g@aAo@aAEGQ[KOGI]e@e@s@y@p@GFWRCBmAx@BBFLPZ@BLTHNLTLRBDJPJJDFh@j@IFe@b@?DWZSZEJEHEHYf@_@x@ADGACFCDBFf@VHD`@XBERYj@u@",["rh","fs","khoo"]);R["wq>fs"]={m:"w",c:[...R["fs>wq"].c].reverse()};cut("d","_`dRevskRqnFvaD_nAz}MkwM`oEccUsy@yr^ldGukRaeB{ycApei@qy_@dsBw_Pr~HccWtpBm`\\lmQk}NgXu{QhdVlEvkJuqL`pKog@dy^_iCpeHgsPjsCswM_m@mkNh~DugQtxWuyr@j~U",["kl","sunway"]);cut("d","uk``@_xlcRnqIx~C}k@miOfdB{tC~li@ubQleQkwWnnNo_E~xMrl@`sPguCdfC{cH`g@mw^hrLaqKsEkkJdzQscVf~NrWpa\\ymQjcWwpBl_Pq~Hvr_@kpBt`dAkhi@xlRndBfu^ydGl~Tjz@zwM}nE|z@y_NjbGe_D",["wq","kl"]);cut("w","ip``@kwlcRQJZh@OJKFWNo@^iAp@GBLRCBq@j@YXa@YOIi@]s@c@k@_@[`@]UA?C?A@ABA@C@AAk@[i@z@o@_@k@_@wBmAsBmAg@YOIsBkAi@WMGKZSGA@yDaAKMmAUABKXD@EAJY@ClATJLxD`A@ARFJ[LFh@VrBjANHf@XrBlAvBlAj@^n@^h@{@j@Z@@BA@A@C@AB?@?\\TZa@j@^r@b@h@\\NH`@XXYp@k@BCMSFChAq@n@_@VOJGNKFJXM^UXOf@_@DA",["rioh","ch","wq"]);
-cut("w",L.sun[0][1],["wq","nc","fou"]);cut("w",L.sun[3][1],["fou","wq"])}
+cut("w","_ca`@mbmcR@CVZFKDED?HHHF?BlBxBPRF?FA@BFFBD\\Y\\Yp@m@BAD?DGHG@Bn@bAHJNVX`@A@RVJLBAl@p@JNEDBD@BX`@lAs@DAXh@HLf@_@DA",["wa","wq"]);cut("w","m```@k_lcRWg@EMQ[mA_Cu@gAQSMOMMEGEEEGEIAAUa@g@aAo@aAEGQ[KOGI]e@e@s@y@p@GFWRCBmAx@BBFLPZ@BLTHNLTLRBDJPJJDFh@j@IFe@b@?DWZSZEJEHEHYf@_@x@ADGACFCDBFf@VHD`@XBERYj@u@",["rh","fs","khoo"]);R["wq>fs"]={m:"w",c:[...R["fs>wq"].c].reverse()};cut("d","_`dRevskRqnFvaD_nAz}MkwM`oEccUsy@yr^ldGukRaeB{ycApei@qy_@dsBw_Pr~HccWtpBm`\\lmQk}NgXu{QhdVlEvkJuqL`pKog@dy^_iCpeHgsPjsCswM_m@mkNh~DugQtxWuyr@j~U",["kl","sunway"]);cut("w","ip``@kwlcRQJZh@OJKFWNo@^iAp@GBLRCBq@j@YXa@YOIi@]s@c@k@_@[`@]UA?C?A@ABA@C@AAk@[i@z@o@_@k@_@wBmAsBmAg@YOIsBkAi@WMGKZSGA@yDaAKMmAUABKXD@EAJY@ClATJLxD`A@ARFJ[LFh@VrBjANHf@XrBlAvBlAj@^n@^h@{@j@Z@@BA@A@C@AB?@?\\TZa@j@^r@b@h@\\NH`@XXYp@k@BCMSFChAq@n@_@VOJGNKFJXM^UXOf@_@DA",["rioh","ch","wq"]);
+{const w=R["rh>wq"];cut("d","m```@k_lcRj@jAl@[VMZOIMAAQa@a@_AOYm@wAgA_CQa@M[]s@CG]u@Yq@CE]u@CGO_@GMGOWi@_@y@OOULQFE@g@^YN_@TYLGK[i@Ya@ACCEU[a@i@KM|C_CBAACGGIKW]_@c@[a@e@k@EBuBbB_@Z_Av@{@r@SRFFf@z@DHj@~@HNLRj@|@z@xALRCBq@j@YX_A~@UTGFaB`BKHSTSTMPi@n@]`@IJKHi@n@UVQTABIJYj@Wd@CDCHKRABa@dAELIVSl@IVUr@CFGPENM\\GPAD[~@_@jAITITGLWx@a@hAIf@?NBZLVfAp@EFmDrE`@Pr@\\f@TRY",["rh","wq","nc","fou"]);R["rh>wq_d"]=R["rh>wq"];R["rh>wq"]=w};cut("d","qoa`@ozjcRfwJx_Bym@}gOfdB{tC~li@ubQleQkwWnnNo_E~xMrl@`sPguCdfC{cH`g@mw^hrLaqKsEkkJdzQscVf~NrWpa\\ymQjcWwpBl_Pq~Hvr_@kpBt`dAkhi@xlRndBfu^ydGl~Tjz@zwM}nE|z@y_NjbGe_D",["fou","kl"])}
 /* ---------- helpers ---------- */
 const $=i=>document.getElementById(i);
 const gmaps=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
@@ -245,7 +242,7 @@ if(map){
   map.addLayer({id:"r3",type:"symbol",source:"route",layout:{"symbol-placement":"line","symbol-spacing":26,"icon-image":["concat","chev",["get","b"]],"icon-allow-overlap":true,"icon-ignore-placement":true,"icon-size":w(1.1,1.35),"icon-offset":["match",O,6,["literal",[0,5]],5,["literal",[0,4]],13,["literal",[0,10.5]],["literal",[0,0]]]}});
   if(LIVE)map.getStyle().layers.forEach(l=>{if(l.type==="fill-extrusion"||/^poi_r(7|20)/.test(l.id))map.setLayoutProperty(l.id,"visibility","none")});
   ready=true;draw(0)});
- let tt=0;map.on("move",()=>{const n=performance.now();if(n-tt>180){tt=n;tidy()}});map.on("moveend",()=>{tt=performance.now();tidy()});map.on("click",()=>{if(!desk()&&size!=="small")toSmall()});
+ let tt=0;map.on("move",()=>{const n=performance.now();if(n-tt>180){tt=n;tidy()}});map.on("moveend",()=>{tt=performance.now();tidy()});map.on("click",()=>{if(!desk()&&size!=="small")goTo("small")});
 }
 // what the map shows now: one hop, one part of the day, or the whole day
 function scene(){const lines=[],ps=[],seen={};
@@ -253,15 +250,16 @@ function scene(){const lines=[],ps=[],seen={};
  const add=(id,c,o,b)=>{const r=R[id];if(r&&!lines.some(l=>l.id===id))lines.push({id,c,o,b:b?1:0,co:r.c})};
  const numOf=k=>D.stops.find(s=>s.p===k);
  if(cur>=0){const s=D.stops[cur],c=col(D,s);const end=s.p;pin(end,"to",c,numOf(end));
-  (s.via||[]).forEach((id,i)=>{const [a,b]=id.split(">");add(id,c,i?5:0);const f=numOf(a);pin(a,P[a].hotel?"from bed":"from",f&&f.n?col(D,f):c,f&&f.n?f:null);if(b!==end){const t=numOf(b);pin(b,P[b].hotel?"from bed":"from",c,t&&t.n?t:null)}});
+  (s.via||[]).forEach((id,i)=>{const [a,b]=id.replace("_d","").split(">");add(id,c,i?5:0);const f=numOf(a);pin(a,P[a].hotel?"from bed":"from",f&&f.n?col(D,f):c,f&&f.n?f:null);if(b!==end){const t=numOf(b);pin(b,P[b].hotel?"from bed":"from",c,t&&t.n?t:null)}});
   if(!ps.length)return whole(-1);return {lines,ps}}
  return whole(part);
  function whole(k){D.stops.filter(s=>k<0||s.k===k).forEach(s=>{if(s.p==="kl")return;if(!P[s.p].hotel)pin(s.p,"ov",col(D,s),s);(s.via||[]).forEach((id,i)=>/kl/.test(id)||add(id,col(D,s),i?13:6))});
   D.parts.forEach((q,i)=>{if(k<0||k===i)(q.x||[]).forEach(id=>add(id,q.c,6,1))});
   const c=k<0?TEAL:D.parts[k].c;if(k<0||lines.some(l=>/wq/.test(l.id)))pin("wq","ov bed",c,null);if(k<0||lines.some(l=>/rh/.test(l.id)))pin("rh","ov bed",c,null);
   return {lines,ps}}}
-function pad(){if(desk())return{top:140,bottom:50,left:500,right:90};const H=innerHeight,m=st+10;
- return{top:m+(compact?42:menuH)+26,bottom:Math.min(H-Math.min(Y,ySmall()),H*.56)+46,left:46,right:70}}
+const mapH=()=>$("map").offsetHeight;
+function pad(){if(desk())return{top:140,bottom:50,left:500,right:90};
+ return{top:pos(size==="small"?"small":"half")+st+10+(compact?44:menuH)+26,bottom:mapH()-T-YS+46,left:46,right:84}}
 function draw(ms){if(!map||!ready)return;const s=scene();
  map.getSource("route").setData({type:"FeatureCollection",features:s.lines.map(l=>({type:"Feature",properties:{c:l.c,o:l.o,b:l.b,v:cur<0?1:0},geometry:{type:"LineString",coordinates:l.co}}))});
  pins.forEach(p=>p.m.remove());
@@ -270,15 +268,15 @@ function draw(ms){if(!map||!ready)return;const s=scene();
   el.addEventListener("click",e=>{e.stopPropagation();const g=o.g||[o];if(g.length>1){const f=g.find(x=>x.s);const ks=new Set(g.filter(x=>x.s).map(x=>x.s.k));if(part<0&&f)setPart(ks.size>1?D.parts.findIndex(q=>q.n==="Town"||q.n==="Jetties, dinner"):f.s.k);else fit(g.map(x=>P[x.k].ll),500)}
    else if(o.s)select(D.stops.indexOf(o.s),1)});return o});
  const pts=[];s.lines.forEach(l=>pts.push(...l.co));s.ps.forEach(p=>pts.push(P[p.k].ll));$("credit").firstChild.hidden=!s.lines.some(l=>l.b);fit(pts,ms==null?520:ms);tidy()}
-function fit(pts,ms){if(!pts.length)return;const b=new maplibregl.LngLatBounds(pts[0],pts[0]);pts.forEach(p=>b.extend(p));const p=pad(),H=innerHeight;if(p.top+p.bottom>H-90)p.bottom=Math.max(20,H-90-p.top);
+function fit(pts,ms){if(!pts.length)return;const b=new maplibregl.LngLatBounds(pts[0],pts[0]);pts.forEach(p=>b.extend(p));const p=pad(),H=mapH();if(p.top+p.bottom>H-90)p.bottom=Math.max(20,H-90-p.top);
  map.fitBounds(b,{padding:p,maxZoom:16.9,linear:true,duration:matchMedia("(prefers-reduced-motion:reduce)").matches?0:ms})}
-function tidy(){if(!pins.length)return;const W=innerWidth,L=desk()?446:4,q=pad(),top=q.top-28,bot=innerHeight-q.bottom+20;
+function tidy(){if(!pins.length)return;const W=innerWidth,L=desk()?446:4,q=pad(),top=q.top-28,bot=mapH()-q.bottom+20;
  pins.forEach(p=>{p.q=map.project(P[p.k].ll);p.used=0});const G=[];
  const rank=p=>/to/.test(p.kind)?3:p.s?2:1;[...pins].sort((a,b)=>rank(b)-rank(a)).forEach(p=>{if(p.used)return;const g=[p];p.used=1;if(!/to/.test(p.kind))pins.forEach(o=>{if(!o.used&&Math.hypot(o.q.x-p.q.x,o.q.y-p.q.y)<(cur<0?32:20)){o.used=1;g.push(o)}});G.push(g)});
  const box=[];G.forEach(g=>{const p=g[0],ns=g.filter(x=>x.n).map(x=>x.n),d=p.el.firstChild,t=ns.length?String(ranges(ns)):"";p.g=g;
   if(d.dataset.t!==t){d.dataset.t=t;d.innerHTML=t||(P[p.k].hotel?I.bed:I.d)}const cs=new Set(g.filter(x=>x.n).map(x=>x.c));p.el.style.setProperty("--c",cs.size>1?"#14191A":p.c);
   g.forEach((x,i)=>{x.el.style.visibility=i?"hidden":""});if(p.dt!==t||!p.w){p.dt=t;p.w=d.offsetWidth;p.h=d.offsetHeight}box.push([p.q.x-p.w/2,p.q.y-p.h/2,p.q.x+p.w/2,p.q.y+p.h/2,p])});
- ["ctrls"].forEach(i=>{const r=$(i).getBoundingClientRect();box.push([r.left,r.top,r.right,r.bottom])});
+ ["ctrls"].forEach(i=>{const r=$(i).getBoundingClientRect(),m=$("map").getBoundingClientRect().top;box.push([r.left,r.top-m,r.right,r.bottom-m])});
  G.forEach(g=>{const p=g[0],l=p.el.lastChild,town=g.length>2&&g.every(x=>P[x.k].t),bn=g.every(x=>P[x.k].hotel);
   const t=g.length===1?p.name:town?"George Town":bn?"Our hotels":g.length===2?g.map(x=>x.name).join(", "):p.name+" +"+(g.length-1);if(l.textContent!==t)l.textContent=t;
   if(p.lt!==t){p.lt=t;p.lw=l.offsetWidth;p.lh=l.offsetHeight}const w=p.lw,h=p.lh,x=p.q.x,y=p.q.y,a=p.w/2+5,v=p.h/2+4;
@@ -291,8 +289,11 @@ function nav(){$("seg").innerHTML=DAYS.map(d=>'<button role="tab" data-d="'+d.id
 function chips(){const c=$("chips");c.hidden=D.parts.length<2;
  const k=cur>=0?D.stops[cur].k:part;c.innerHTML='<button data-k="-1" style="--c:#14191A" aria-pressed="'+(cur<0&&part<0)+'">Whole day</button>'+D.parts.map((p,i)=>'<button data-k="'+i+'" style="--c:'+p.c+'" aria-pressed="'+(k===i)+'"><i></i>'+esc(p.n)+' '+ranges(D.stops.filter(s=>s.k===i&&s.n).map(s=>s.n))+'</button>').join("");
  c.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>setPart(+b.dataset.k)));$("mt").innerHTML="<b>"+D.bm+"</b>"+(k>=0&&D.parts.length>1?'<i style="--c:'+D.parts[k].c+'"></i>'+esc(D.parts[k].n):" "+D.date);const on=c.querySelector("[aria-pressed=true]");if(on)c.scrollTo({left:on.offsetLeft-40,behavior:"smooth"})}
+const up=sv('<path d="m6 15 6-6 6 6"/>',2.6);
+const numN=()=>Math.max(...D.stops.map(s=>s.n)),stopNo=s=>s.n?"Stop "+s.n+" of "+numN():esc(s.title);
 function build(){const nx=nextIdx(D),N=D.stops.length;
- $("cards").innerHTML='<div class="card day"><div><h1>'+D.bm+'<em>'+D.date+'</em></h1><p>'+esc(D.blurb)+'</p><p><b>'+D.wx+'</b></p><p class="hint">Swipe left for each stop, pull up for the list</p></div></div>'+D.stops.map((s,i)=>'<button class="card" data-i="'+i+'" style="--c:'+col(D,s)+'">'+thumb(s)+'<span><span class="tt"><span>'+s.t+' '+s.ap+'</span>'+(i===nx?'<span class="tag">Next up</span>':'')+'</span><b class="h">'+badge(s)+'<span>'+esc(s.title)+'</span></b><span class="sub">'+esc(s.sub)+'</span>'+how(s)+'</span></button>').join("");
+ const pill=t=>'<button class="up" aria-label="Open the full list">'+up+t+'</button>';
+ $("cards").innerHTML='<div class="card day"><div><span class="tt"><h1>'+D.bm+'<em>'+D.date+'</em></h1>'+pill("List")+'</span><p>'+esc(D.blurb)+'</p><p><b>'+D.wx+'</b></p><p class="hint">Swipe left to go stop by stop</p></div></div>'+D.stops.map((s,i)=>'<div class="card" style="--c:'+col(D,s)+'"><button class="go" data-i="'+i+'" aria-label="'+esc(s.title)+', details"></button>'+thumb(s)+'<span><span class="tt"><span>'+(i===nx?'<span class="tag">Next</span> ':'')+s.t+' '+s.ap+'</span>'+pill(s.n?s.n+" of "+numN():"List")+'</span><b class="h">'+badge(s)+'<span>'+esc(s.title)+'</span></b><span class="sub">'+esc(s.sub)+'</span>'+how(s)+'</span></div>').join("");
  let h='<div class="lh"><h1>'+D.bm+'<em>'+D.date+'</em></h1><p>'+esc(D.blurb)+', <b>'+D.wx+'</b></p></div>',lk=-1;
  D.stops.forEach((s,i)=>{const c=' style="--c:'+col(D,s)+'"';if(s.k!==lk&&D.parts.length>1){h+='<h3 class="ph3"'+c+'><i></i>'+esc(D.parts[s.k].n)+'</h3>'}lk=s.k;
   if(s.how)h+='<div class="lg"'+c+'>'+how(s)+'</div>';
@@ -300,90 +301,67 @@ function build(){const nx=nextIdx(D),N=D.stops.length;
  h+='<div class="pad">';if(D.todo)h+='<div class="pb"><h4>Sort out tonight</h4>'+D.todo.map(b=>'<div class="pbi"><div><b>'+esc(b.name)+'</b><span>'+esc(b.why)+'</span></div><a target="_blank" rel="noopener" href="'+b.u+'">'+b.b+'</a></div>').join("")+'</div>';
  h+='<div class="h4">Waktu solat, Penang</div><div class="prayers">'+PRAYERS[D.id].map(p=>'<span>'+p[0]+'<b>'+p[1]+'</b></span>').join("")+'</div><p class="foot">Stop times are estimates. Drive times are for clear roads, so add extra this weekend. Opening hours are from Google Maps, Penang Hill and Kampung Agong from their own sites, checked 24 Dec 2026. Prayer times are from JAKIM e-Solat (PNG01). Food photos show the dish, not the exact stall. Map © OpenFreeMap, OpenMapTiles, OpenStreetMap contributors.</p></div>';
  $("list").innerHTML=h;
- $("cards").querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>detail(+b.dataset.i)));$("list").querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>detail(+b.dataset.i)))}
-const up=sv('<path d="m6 15 6-6 6 6"/>',2.6);
-const numN=()=>Math.max(...D.stops.map(s=>s.n)),pos=s=>s.n?"Stop "+s.n+" of "+numN():esc(s.title);
-function mark(){$("list").querySelectorAll(".row").forEach(r=>r.classList.toggle("on",+r.dataset.i===cur));const i=focusIdx();$("cc").innerHTML=i<0?up+"Whole day, "+numN()+" stops":up+pos(D.stops[i]);}
+ $("cards").querySelectorAll(".up").forEach(b=>b.addEventListener("click",()=>goTo("half")));$("cards").querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>detail(+b.dataset.i)));$("list").querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>detail(+b.dataset.i)))}
+function mark(){$("list").querySelectorAll(".row").forEach(r=>r.classList.toggle("on",+r.dataset.i===cur));}
 const firstOf=k=>D.stops.findIndex(s=>s.k===k),focusIdx=()=>cur>=0?cur:part>=0?firstOf(part):-1;
 const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 /* ---------- the sheet ----------
-   One glass sheet, three sizes: small (a swipe card), half, full. The page itself scrolls and drives the sheet,
-   so it follows the finger and Safari shrinks its own bar. The grabber can also be dragged by itself.
-   scroll 0..C: menu goes compact. C..C+RG: small to half. After that the content scrolls inside the sheet. */
-const C=84;let RG=300,S=0,Y=0,size="small",upto="half",base=0,compact=false,menuH=110,smallH=190,grip=null,hold=false,touching=false,lastY=0,dirY=0,sb=0,st=0;
-const ySmall=()=>innerHeight-sb-smallH,yHalf=()=>Math.round(innerHeight*.45),yFull=()=>58+st,yUp=()=>upto==="full"?yFull():yHalf();
-const view=()=>open?$("det"):$("list"),inner=()=>Math.max(0,S-C-RG);
+   Map and sheet are ordinary page content. The browser scrolls and snaps the page between three stops
+   (small: swipe cards, half: split view, full), so nothing here runs per frame. The list scrolls by itself in #pane.
+   T is a short runway above: iOS Safari only shows the page behind the clock once it is scrolled a little. */
+const T=70;let size="small",compact=false,upz=null,menuH=110,st=0,YS=600,YH=380,YF=62,LV=844,SV=844,touching=false;
+const pos=z=>T+YS-(z==="small"?YS:z==="half"?YH:YF),scr=()=>desk()?$("sheet"):$("pane");
 function anchor(i){const r=i>=0&&$("list").querySelector('.row[data-i="'+i+'"]');if(!r)return 0;let e=r,p=r.previousElementSibling;if(p&&p.classList.contains("lg")){e=p;p=p.previousElementSibling}if(p&&p.classList.contains("ph3"))e=p;return Math.max(0,e.offsetTop-4)}
-function measure(){const g=getComputedStyle($("probe"));st=parseFloat(g.paddingTop)||0;sb=parseFloat(g.paddingBottom)||0;menuH=$("full").offsetHeight;$("menu").style.setProperty("--fh",menuH+"px");smallH=$("deck").offsetHeight;RG=Math.max(120,ySmall()-yHalf());tall()}
-function tall(){if(desk()){$("space").style.height=0;return}$("space").style.height=C+RG+Math.max(0,view().offsetHeight-(upto==="full"?innerHeight-yFull()-30:open?innerHeight*.42:260))+Math.max($("probe").offsetHeight,innerHeight)+"px"}
-function go(y,s){lock=Date.now()+(s?900:160);scrollTo({top:y,behavior:s&&!calm()?"smooth":"instant"})}
+function measure(){const R=document.documentElement.style,g=$("probe");st=parseFloat(getComputedStyle(g).paddingTop)||0;LV=g.offsetHeight;SV=$("small").offsetHeight;menuH=$("full").offsetHeight;
+ $("menu").style.setProperty("--fh",menuH+"px");YS=SV-$("deck").offsetHeight;YH=Math.min(Math.round(SV*.45),YS-90);YF=62+st;
+ const v={"--ys":T+YS,"--s0":pos("small"),"--s1":pos("half"),"--s2":pos("full"),"--dh":pos("full")+LV,"--ph":LV-YF,"--gap":YH-YF+LV-SV};for(const k in v)R.setProperty(k,v[k]+"px");if(!desk())scrollTo({top:pos(size),behavior:"instant"})}
 function setCompact(v){if(desk())v=false;if(v===compact)return;compact=v;document.body.dataset.compact=v?1:0;$("full").inert=v}
-function ease(){clearTimeout(ease.t);if(calm())return;document.body.classList.add("an");ease.t=setTimeout(()=>document.body.classList.remove("an"),480)}
-// draw the sheet with its top edge at y
-let SC={};const put=(id,k,v)=>{const q=id+k;if(SC[q]!==v){SC[q]=v;$(id).style[k]=v}};
-function paint(y){Y=y;const a=ySmall(),h=yHalf(),f=yFull(),cl=v=>Math.round(100*Math.min(1,Math.max(0,v)))/100,p=cl((a-y)/(a-h)),q=cl((h-y)/(h-f)),up=p>.12?"1":"0",v=open?"det":"list";
- put("sheet","transform","translate3d(0,"+y+"px,0)");if(SC.up!==up){SC.up=up;document.body.dataset.up=up}
- put("bg","opacity",cl(p*5));put("deck","opacity",cl(1-p*3.4));put("deck","visibility",p>.3?"hidden":"");put("cc","opacity",cl(1-p*6));
- put(v,"opacity",cl((p-.18)*3));put(v,"visibility",p<.18?"hidden":"");
- put("over","transform","translate3d(0,"+(y-10)+"px,0)");put("ctrls","transform","translate3d(0,"+Math.round((1-p)*46)+"px,0)");put("over","opacity",q>.25?0:1);put("over","visibility",q>.25?"hidden":"")}
-function shift(){put(open?"det":"list","transform","translate3d(0,"+-(base+inner())+"px,0)")}
-function frame(){if(desk())return;S=Math.max(0,scrollY);const d=S-lastY;if(Math.abs(d)>1){dirY=dirY*d>0?dirY+d:d;lastY=S}
- if(S<20)setCompact(false);else if(dirY>12)setCompact(true);else if(dirY<-60&&Date.now()>lock&&size!=="small")setCompact(false);
- if(!grip&&!hold){const t=yUp(),a=ySmall();paint(S<=C?a:S>=C+RG?t:a-(S-C)/RG*(a-t))}
- shift();clearTimeout(frame.t);frame.t=setTimeout(settle,130)}
-function settle(){if(desk()||touching||grip||hold)return;const E=C+RG;
- if(S>6&&S<C-2){go(dirY<0?0:C,1);return}
- if(S>C+2&&S<E-2){if(upto==="full"&&dirY<0){resize("half");return}go(dirY<0?(S>E-24?E:C):(S<C+24?C:E),1);return}
- if(S<=C+2){if(size!=="small"){size="small";upto="half";if(open)leave();base=anchor(focusIdx());tall();cardTo(0);frame();draw(500)}return}
- if(base&&!open){const o=base;base=0;tall();go(S+o);S=scrollY;shift()}
- if(size==="small"){size=upto;draw(500)}else spy()}
-function resize(z){if(desk())return;if(z==="small"){toSmall();return}hold=true;ease();const was=size;upto=size=z;tall();
- if(S<C+RG){const o=open?0:base||anchor(focusIdx());base=0;tall();go(C+RG+o);S=scrollY}shift();paint(yUp());setCompact(true);setTimeout(()=>{hold=false;frame();if(z!=="full"&&was!==z)draw(400)},calm()?0:490)}
-function toSmall(){if(desk()){if(open)leave();return}hold=true;ease();size="small";upto="half";if(open)leave();base=anchor(focusIdx());tall();cardTo(0);go(C);S=scrollY;paint(ySmall());shift();setTimeout(()=>{hold=false;frame();draw(400)},calm()?0:490)}
+function goTo(z){if(desk())return;if(Math.abs(scrollY-pos(z))<3){enter(z);return}scrollTo({top:pos(z),behavior:calm()?"instant":"smooth"})}
+function frame(){if(desk())return;const y=scrollY,a=pos("small"),h=pos("half"),u=y>a+(h-a)*.22?(y>h+(pos("full")-h)*.35?2:1):0;
+ if(u!==upz){if(!u!==!upz||upz===null)setCompact(u>0);upz=u;document.body.dataset.up=u}
+ clearTimeout(frame.t);frame.t=setTimeout(settle,120)}
+function settle(){if(desk()||touching)return;const y=scrollY,z=["small","half","full"].sort((p,q)=>Math.abs(pos(p)-y)-Math.abs(pos(q)-y))[0];
+ if(Math.abs(pos(z)-y)>3){goTo(z);return}enter(z)}
+function enter(z){if(z===size)return;const was=size;size=z;document.body.dataset.size=z;
+ if(z==="small"){if(open)leave();cardTo(0);$("pane").scrollTop=anchor(focusIdx())}
+ if(z!=="full"&&was!=="full")draw(420)}
 function cardTo(s){const c=$("cards"),k=c.children[focusIdx()+1];lock=Date.now()+(s?900:200);if(k)c.scrollTo({left:(focusIdx()+1)*(k.offsetWidth+10),behavior:s&&!calm()?"smooth":"instant"})}
-function reveal(s){const i=focusIdx();if(desk()){lock=Date.now()+900;$("sheet").scrollTo({top:Math.max(0,anchor(i)-10),behavior:s?"smooth":"instant"});return}
- cardTo(s&&size==="small");if(open)return;if(size==="small"){base=anchor(i);shift()}else{base=0;go(C+RG+anchor(i),s)}}
-// the row near the top of the sheet is the one on the map
-function spy(){if(Date.now()<lock||open)return;const h=desk()?16:Y,o=desk()?$("sheet").scrollTop:inner();let i=-1;if(o>24)$("list").querySelectorAll(".row").forEach(r=>{if(r.getBoundingClientRect().top<=h+130)i=+r.dataset.i});
+function reveal(s){const m=s&&size!=="small";cardTo(s&&!m);if(open)return;lock=Date.now()+900;scr().scrollTo({top:Math.max(0,anchor(focusIdx())-(desk()?10:0)),behavior:m&&!calm()||s&&desk()?"smooth":"instant"})}
+// the row near the top of the list is the one on the map
+function spy(){if(Date.now()<lock||open||touching||(!desk()&&size==="small"))return;const o=scr().scrollTop;let i=-1;if(o>24)$("list").querySelectorAll(".row").forEach(r=>{if(r.offsetTop<=o+112)i=+r.dataset.i});
  if(part>=0&&Math.abs(i-firstOf(part))<=1)return;if(i!==cur||part>=0){if(i<0&&cur<0&&part<0)return;cur=i;part=-1;chips();mark();if(!desk())cardTo(0);draw()}}
-function select(i,mv){cur=i;part=-1;chips();mark();if(open)detail(i,1);else if(mv)reveal(1);else if(size==="small"&&!desk()){base=anchor(i);shift()}draw()}
-function setPart(k){if(open)leave();cur=-1;part=k;chips();mark();if(size==="full")resize("half");reveal(1);draw()}
+function select(i,mv){cur=i;part=-1;chips();mark();if(open)detail(i,1);else if(mv)reveal(1);else if(!desk())$("pane").scrollTop=anchor(i);draw()}
+function setPart(k){if(open)leave();cur=-1;part=k;chips();mark();if(size==="full")goTo("half");reveal(1);draw()}
 function day(id){const n=DAYS.find(d=>d.id===id);if(!n)return;D=n;if(open)leave();cur=nextIdx(D);part=-1;history.replaceState(null,"","#"+id);nav();build();chips();measure();mark();frame();reveal(0);draw()}
-function leave(){open=false;$("det").hidden=true;$("list").hidden=false;tall()}
+function leave(){open=false;$("det").hidden=true;$("list").hidden=false}
 function detail(i,same){const s=D.stops[i],p=P[s.p],g=GAL[p.g],pr=D.stops[i-1],nx=D.stops[i+1];cur=i;part=-1;const from=open?null:size;open=true;if(from)detail.from=from;
- const lastM=s.how?s.how[s.how.length-1][0]:"d",fromK=s.via?s.via[0].split(">")[0]:pr?pr.p:null,to=s.via?P[s.via[0].split(">")[1]].q:p.q;
- let h='<div class="dt"><span>'+pos(s)+'</span><button id="dp" aria-label="Previous stop"'+(pr?'':' disabled')+'>'+I.l+'</button><button id="dn" aria-label="Next stop"'+(nx?'':' disabled')+'>'+I.r+'</button><button id="dx" aria-label="Close">'+I.x+'</button></div><div style="--c:'+col(D,s)+'"><h2>'+esc(s.title)+'</h2><div class="when">'+s.t+' '+s.ap+(s.e?' to '+s.e:'')+'</div><span class="sub">'+esc(p.name)+(p.area?', '+esc(p.area):'')+'</span>'+how(s);
+ const lastM=s.how?s.how[s.how.length-1][0]:"d",fromK=s.via?s.via[0].split(">")[0]:pr?pr.p:null,to=s.via?P[s.via[0].replace("_d","").split(">")[1]].q:p.q;
+ let h='<div class="dt"><span>'+stopNo(s)+'</span><button id="dp" aria-label="Previous stop"'+(pr?'':' disabled')+'>'+I.l+'</button><button id="dn" aria-label="Next stop"'+(nx?'':' disabled')+'>'+I.r+'</button><button id="dx" aria-label="Close">'+I.x+'</button></div><div style="--c:'+col(D,s)+'"><h2>'+esc(s.title)+'</h2><div class="when">'+s.t+' '+s.ap+(s.e?' to '+s.e:'')+'</div><span class="sub">'+esc(p.name)+(p.area?', '+esc(p.area):'')+'</span>'+how(s);
  h+='<div class="acts"><a class="act pri" target="_blank" rel="noopener" href="'+(fromK?gdir(P[fromK].q,to,lastM==="w"):gmaps(p.q))+'">'+I.nav+'Directions</a><a class="act" target="_blank" rel="noopener" href="'+gmaps(p.q)+'">'+I.pin+'Google Maps</a><a class="act" target="_blank" rel="noopener" href="'+gphotos(p.name+" "+(p.area||""))+'">'+I.img+'More photos</a></div>';
  if(g)h+='<div class="pics'+(g.length>1?' two':'')+'">'+g.map(x=>'<figure><img src="p-'+x.f+'.jpg" alt="'+esc(x.c||p.name)+'" decoding="async"><figcaption>'+(x.c?esc(x.c)+'. ':'')+'Photo: <a target="_blank" rel="noopener" href="'+esc(x.p)+'">'+esc(x.a)+'</a>, '+x.l+'</figcaption></figure>').join('')+'</div>';else if(p.mp)h+='<a class="bigmap" style="background-image:url('+"m-"+p.mp+".jpg"+')" target="_blank" rel="noopener" href="'+gphotos(p.name+" "+(p.area||"")+" Penang")+'"><span>'+I.img+'See real photos on Google</span></a>';
  h+='<p class="note">'+esc(s.note)+'</p>'+(s.pts?'<ul class="pts">'+s.pts.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'');
  const box=(t,a)=>'<div class="pb"><h4>'+t+'</h4>'+a.map(b=>'<div class="pbi"><div><b>'+esc(b.name)+'</b><span>'+esc(b.why)+'</span></div><a target="_blank" rel="noopener" href="'+gmaps(b.q)+'">Maps</a></div>').join("")+'</div>';
  if(s.more)h+=box("More buildings for photos",s.more);if(s.planB)h+=box("Backup",s.planB);if(s.hot)h+=box("Our hotels",HOTELS);if(nx)h+='<button class="nx" id="dn2">Next: '+esc(nx.title)+', '+nx.t+' '+nx.ap+'</button>';
- const e=$("det");e.hidden=false;$("list").hidden=true;e.innerHTML=h+'</div>';if(desk())$("sheet").scrollTop=0;else{base=0;cardTo(0);tall();if(from==="small")resize("half");else{go(C+RG);S=scrollY;paint(yUp());shift()}}
+ const e=$("det");e.hidden=false;$("list").hidden=true;e.innerHTML=h+'</div>';scr().scrollTop=0;if(!desk()){cardTo(0);if(from==="small")goTo("half")}
  const to_=j=>()=>{if(D.stops[j])select(j,1)};$("dp").onclick=to_(i-1);$("dn").onclick=to_(i+1);if(nx)$("dn2").onclick=to_(i+1);$("dx").onclick=()=>close();
  if(!same){chips();mark();draw()}}
-function close(){const f=detail.from;leave();if(desk()){reveal(0);draw();return}if(f==="small")toSmall();else{base=0;tall();go(C+RG+anchor(cur));S=scrollY;paint(yUp());shift();draw(400)}}
+function close(){const f=detail.from;if(f==="small"&&!desk()){goTo("small");return}leave();reveal(0);draw(400)}
 /* swiping the card moves the map */
 let tc;$("cards").addEventListener("scroll",()=>{clearTimeout(tc);tc=setTimeout(()=>{if(Date.now()<lock||size!=="small"||desk())return;const c=$("cards"),b=Math.min(D.stops.length,Math.round(c.scrollLeft/(c.children[0].offsetWidth+10)));if(part>=0&&b-1===firstOf(part))return;if(b-1!==cur||part>=0)select(b-1)},100)},{passive:true});
-addEventListener("scroll",frame,{passive:true});$("sheet").addEventListener("scroll",()=>{if(desk()){clearTimeout(frame.t);frame.t=setTimeout(spy,120)}},{passive:true});
-addEventListener("touchstart",()=>touching=true,{passive:true});["touchend","touchcancel"].forEach(k=>addEventListener(k,e=>{touching=e.touches.length>0;clearTimeout(frame.t);frame.t=setTimeout(settle,140)},{passive:true}));
-/* the grabber */
-{const g=$("grip");let v=0,ly=0,lt=0;
- g.addEventListener("pointerdown",e=>{grip={y:e.clientY,t:Y,m:0};ly=e.clientY;lt=e.timeStamp;v=0;g.setPointerCapture(e.pointerId);document.body.classList.remove("an")});
- g.addEventListener("pointermove",e=>{if(!grip)return;const d=e.clientY-grip.y;grip.m=Math.max(grip.m,Math.abs(d));const dt=Math.max(1,e.timeStamp-lt);v=.7*v+.3*(e.clientY-ly)/dt;ly=e.clientY;lt=e.timeStamp;let y=grip.t+d;const a=ySmall(),f=yFull();if(y>a)y=a+(y-a)*.25;if(y<f)y=f-(f-y)*.25;paint(y);shift()});
- const end=()=>{if(!grip)return;const tap=grip.m<6,y=Y+v*90;grip=null;touching=false;if(tap){resize(size==="small"?"half":size==="half"?"full":"half");return}
-  resize([["small",ySmall()],["half",yHalf()],["full",yFull()]].sort((p,q)=>Math.abs(p[1]-y)-Math.abs(q[1]-y))[0][0])};
- g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
- g.addEventListener("keydown",e=>{const k={ArrowUp:size==="small"?"half":"full",ArrowDown:size==="full"?"half":"small"}[e.key];if(k){e.preventDefault();resize(k)}})}
-$("mt").onclick=()=>{dirY=0;setCompact(false)};$("bfit").onclick=()=>draw(600);
+addEventListener("scroll",frame,{passive:true});["sheet","pane"].forEach(k=>$(k).addEventListener("scroll",()=>{if(!desk()&&size!=="small"&&Date.now()>lock)setCompact(true);clearTimeout(spy.t);spy.t=setTimeout(spy,140)},{passive:true}));
+addEventListener("touchstart",()=>touching=true,{passive:true});["touchend","touchcancel"].forEach(k=>addEventListener(k,e=>{touching=e.touches.length>0;clearTimeout(frame.t);frame.t=setTimeout(settle,150);clearTimeout(spy.t);spy.t=setTimeout(spy,170)},{passive:true}));
+$("grip").onclick=()=>goTo(size==="half"?"full":"half");$("grip").addEventListener("keydown",e=>{const k={ArrowUp:size==="small"?"half":"full",ArrowDown:size==="full"?"half":"small"}[e.key];if(k){e.preventDefault();goTo(k)}});
+$("mt").onclick=()=>setCompact(false);$("bfit").onclick=()=>draw(600);
 function solid(){const v=map.getStyle().layers.filter(l=>l.type==="fill-extrusion");if(v.length)v.forEach(l=>map.setLayoutProperty(l.id,"visibility","visible"));
  else if(map.getSource("openmaptiles"))map.addLayer({id:"b3",type:"fill-extrusion",source:"openmaptiles","source-layer":"building",minzoom:14,paint:{"fill-extrusion-color":"#E3E6E3","fill-extrusion-height":["coalesce",["get","render_height"],8],"fill-extrusion-base":["coalesce",["get","render_min_height"],0],"fill-extrusion-opacity":.85}},"r1")}
 $("b3d").onclick=()=>{const on=map.getPitch()>8;if(on)map.once("moveend",()=>map.getStyle().layers.forEach(l=>{if(l.type==="fill-extrusion")map.setLayoutProperty(l.id,"visibility","none")}));else solid();map.easeTo({pitch:on?0:60,bearing:on?0:-18,duration:600});$("b3d").textContent=on?"3D":"2D"};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&open)close()});
-let rw=innerWidth,rz;addEventListener("resize",()=>{if(innerWidth===rw&&!desk()){frame();return}rw=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{["sheet","list","det","deck","over","bg","cc","ctrls"].forEach(k=>$(k).style.cssText="");SC={};measure();frame();reveal(0);if(map)map.resize();draw(0)},150)});
+let rw=innerWidth,rz;addEventListener("resize",()=>{if(innerWidth===rw&&$("small").offsetHeight===SV)return;rw=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{measure();upz=null;frame();if(map)map.resize();reveal(0);draw(0)},150)});
+addEventListener("pageshow",()=>{if(!desk()&&scrollY<T)scrollTo({top:pos(size),behavior:"instant"})});
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h!==D.id)day(h)});
 history.scrollRestoration="manual";$("b3d").hidden=!LIVE;
 day((DAYS.find(d=>d.id===location.hash.slice(1))||DAYS.find(isToday)||DAYS[0]).id);if(document.fonts)document.fonts.ready.then(()=>{measure();frame();reveal(0);draw(0)});
-if(!map)resize("full");
+if(!map)goTo("full");
 </script>
 </body>
 </html>
